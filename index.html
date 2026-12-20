@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="LiteFitness">
@@ -18,47 +18,71 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
       background-color: #F2F2F7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: #1C1C1E;
-      line-height: 1.35;
-      padding-bottom: 96px;
       user-select: none;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
     }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 20px 16px;
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .main-area {
+      flex: 1;
+      overflow: hidden;
+      padding: 12px 14px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .view-scrollable {
+      overflow-y: auto;
     }
 
     .top-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     h1 {
-      font-size: 30px;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.5px;
     }
 
     .subtitle {
-      font-size: 15px;
+      font-size: 14px;
       color: #8E8E93;
       font-weight: 500;
     }
 
     .card {
       background: #FFFFFF;
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      flex-shrink: 0;
     }
 
     .btn {
@@ -67,18 +91,17 @@
       background: #000000;
       color: #FFFFFF;
       border: none;
-      border-radius: 16px;
-      padding: 17px;
-      font-size: 17px;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
       font-weight: 700;
       text-align: center;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+      flex-shrink: 0;
     }
 
     .btn:active {
       opacity: 0.8;
-      transform: scale(0.99);
     }
 
     .btn-outline {
@@ -87,12 +110,12 @@
       border: 1.5px solid #D1D1D6;
     }
 
-    /* Главный экран: список плана */
+    /* Главный экран */
     .plan-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
+      padding: 9px 0;
       border-bottom: 1px solid #F2F2F7;
     }
 
@@ -101,91 +124,93 @@
     }
 
     .plan-name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
     }
 
     .plan-weight {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #8E8E93;
       background: #F2F2F7;
-      padding: 4px 10px;
-      border-radius: 10px;
+      padding: 3px 9px;
+      border-radius: 8px;
     }
 
-    /* Экран тренировки */
+    /* Экран тренировки — всё в один экран */
     .workout-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
     }
 
     .progress-pill {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #8E8E93;
       background: #E5E5EA;
-      padding: 6px 12px;
-      border-radius: 20px;
+      padding: 4px 10px;
+      border-radius: 16px;
     }
 
     .cancel-link {
       background: none;
       border: none;
       color: #FF3B30;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
-      padding: 6px 4px;
     }
 
     .exercise-title {
-      font-size: 28px;
+      font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 4px;
+      letter-spacing: -0.4px;
+      line-height: 1.15;
+      margin-bottom: 2px;
     }
 
     .exercise-meta {
-      font-size: 14px;
+      font-size: 13px;
       color: #8E8E93;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
     }
 
-    /* Блок веса сверху */
+    /* Блок веса сверху — компактный */
     .weight-panel {
       background: #F8F8FA;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 20px;
-      text-align: center;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .weight-label {
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.5px;
       color: #8E8E93;
-      margin-bottom: 10px;
     }
 
     .weight-control {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 22px;
+      gap: 14px;
     }
 
     .weight-btn {
-      width: 48px;
-      height: 48px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
       background: #FFFFFF;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 600;
       color: #1C1C1E;
       display: flex;
@@ -198,21 +223,36 @@
     }
 
     .weight-value {
-      font-size: 38px;
+      font-size: 28px;
       font-weight: 800;
-      letter-spacing: -1px;
-      min-width: 120px;
+      letter-spacing: -0.8px;
+      min-width: 86px;
+      text-align: center;
       color: #000;
     }
 
-    /* Карточки подходов ниже */
+    /* Контейнер подходов растягивается на оставшееся место */
+    .sets-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 0;
+      margin-bottom: 10px;
+    }
+
     .set-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       background: #FFFFFF;
       border: 1.5px solid #E5E5EA;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      transition: border-color 0.2s, background 0.2s;
+      border-radius: 14px;
+      padding: 6px 10px;
+      min-height: 0;
+      max-height: 92px;
     }
 
     .set-card.done {
@@ -224,24 +264,24 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
     }
 
     .set-number {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 700;
+      color: #1C1C1E;
     }
 
     .check-btn {
-      width: 34px;
-      height: 34px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid #C7C7CC;
       background: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 800;
       color: transparent;
     }
@@ -252,21 +292,20 @@
       color: #FFFFFF;
     }
 
-    /* Строка повторений на всю ширину */
     .reps-full-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
       background: #F2F2F7;
-      border-radius: 12px;
-      padding: 8px 10px;
+      border-radius: 10px;
+      padding: 4px 6px;
     }
 
     .reps-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       border: none;
       background: #FFFFFF;
       font-size: 20px;
@@ -283,45 +322,42 @@
     }
 
     .reps-value {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
       white-space: nowrap;
       text-align: center;
       flex: 1;
-      padding: 0 8px;
+      padding: 0 6px;
     }
 
-    /* Нижняя навигация */
+    /* Нижняя навигация — часть flex-колонки, не перекрывает контент */
     .nav-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.92);
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.94);
       border-top: 1px solid #E5E5EA;
       display: flex;
       justify-content: space-around;
-      padding: 10px 0 24px;
+      padding: 6px 0 calc(8px + env(safe-area-inset-bottom));
       backdrop-filter: blur(16px);
     }
 
     .nav-item {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #8E8E93;
       background: none;
       border: none;
-      padding: 8px 20px;
+      padding: 6px 16px;
     }
 
     .nav-item.active {
       color: #000000;
     }
 
-    /* История */
+    /* История и итоги */
     .history-item {
       border-bottom: 1px solid #F2F2F7;
-      padding: 14px 0;
+      padding: 12px 0;
     }
 
     .history-item:last-child {
@@ -330,21 +366,21 @@
 
     .history-date {
       font-weight: 700;
-      font-size: 16px;
-      margin-bottom: 4px;
+      font-size: 15px;
+      margin-bottom: 3px;
     }
 
     .history-details {
-      font-size: 14px;
+      font-size: 13px;
       color: #666;
     }
 
     .summary-row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
+      padding: 7px 0;
       border-bottom: 1px solid #F2F2F7;
-      font-size: 15px;
+      font-size: 14px;
     }
 
     .summary-row:last-child {
@@ -352,42 +388,43 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <!-- ГЛАВНЫЙ ЭКРАН -->
-    <div id="view-home">
-      <div class="top-header">
-        <h1>LiteFitness</h1>
-        <span class="subtitle">Тренировка A</span>
+  <div class="app-shell">
+    <div class="main-area">
+
+      <!-- ГЛАВНЫЙ ЭКРАН -->
+      <div id="view-home" class="view">
+        <div class="top-header">
+          <h1>LiteFitness</h1>
+          <span class="subtitle">Тренировка A</span>
+        </div>
+
+        <div class="card" style="flex: 0 0 auto;">
+          <div style="font-size: 12px; font-weight: 700; color: #8E8E93; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;">Сегодняшний план</div>
+          <div id="plan-list"></div>
+        </div>
+
+        <button class="btn" onclick="startWorkout()">Начать тренировку</button>
       </div>
 
-      <div class="card">
-        <div style="font-size: 13px; font-weight: 700; color: #8E8E93; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;">Сегодняшний план</div>
-        <div id="plan-list"></div>
-      </div>
+      <!-- ЭКРАН ТРЕНИРОВКИ (всё на одном экране) -->
+      <div id="view-workout" class="view hidden">
+        <div class="workout-top">
+          <span id="exercise-progress" class="progress-pill">Упражнение 1 из 4</span>
+          <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
+        </div>
 
-      <button class="btn" onclick="startWorkout()">Начать тренировку</button>
-    </div>
+        <div class="exercise-title" id="current-exercise-name"></div>
+        <div class="exercise-meta" id="current-exercise-meta"></div>
 
-    <!-- ЭКРАН ТРЕНИРОВКИ -->
-    <div id="view-workout" class="hidden">
-      <div class="workout-top">
-        <span id="exercise-progress" class="progress-pill">Упражнение 1 из 4</span>
-        <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
-      </div>
-
-      <div class="card">
-        <div id="current-exercise-name" class="exercise-title"></div>
-        <div id="current-exercise-meta" class="exercise-meta"></div>
-
-        <!-- Вес вынесен наверх одним числом -->
+        <!-- Вес наверху одним числом -->
         <div class="weight-panel">
-          <div class="weight-label">Вес на снаряде</div>
+          <div class="weight-label">Вес</div>
           <div class="weight-control">
             <button class="weight-btn" onclick="changeExerciseWeight(-2.5)">−</button>
             <div id="exercise-weight" class="weight-value">40 кг</div>
@@ -395,39 +432,40 @@
           </div>
         </div>
 
-        <!-- Подходы: повторения на всю ширину строки -->
-        <div id="sets-container"></div>
+        <!-- Подходы на всю оставшуюся высоту -->
+        <div id="sets-container" class="sets-area"></div>
+
+        <button id="next-exercise-btn" class="btn" onclick="nextExercise()">Следующее упражнение</button>
+        <button id="finish-workout-btn" class="btn hidden" onclick="finishWorkout()">Завершить тренировку</button>
       </div>
 
-      <button id="next-exercise-btn" class="btn" onclick="nextExercise()">Следующее упражнение</button>
-      <button id="finish-workout-btn" class="btn hidden" onclick="finishWorkout()">Завершить тренировку</button>
-    </div>
-
-    <!-- ЭКРАН ЗАВЕРШЕНИЯ -->
-    <div id="view-done" class="hidden">
-      <div class="top-header">
-        <h1>Готово!</h1>
+      <!-- ЭКРАН ЗАВЕРШЕНИЯ -->
+      <div id="view-done" class="view hidden">
+        <div class="top-header">
+          <h1>Готово!</h1>
+        </div>
+        <p class="subtitle" style="margin-bottom: 12px;">Тренировка сохранена</p>
+        <div class="card view-scrollable" id="summary-box" style="flex: 1;"></div>
+        <button class="btn" onclick="goHome()">На главный экран</button>
       </div>
-      <p class="subtitle" style="margin-bottom: 16px;">Тренировка сохранена</p>
-      <div class="card" id="summary-box"></div>
-      <button class="btn" onclick="goHome()">На главный экран</button>
-    </div>
 
-    <!-- ЭКРАН ИСТОРИИ -->
-    <div id="view-history" class="hidden">
-      <div class="top-header">
-        <h1>История</h1>
+      <!-- ЭКРАН ИСТОРИИ -->
+      <div id="view-history" class="view hidden">
+        <div class="top-header">
+          <h1>История</h1>
+        </div>
+        <p class="subtitle" style="margin-bottom: 12px;">Последние тренировки</p>
+        <div class="card view-scrollable" id="history-container" style="flex: 1;"></div>
+        <button class="btn btn-outline" onclick="clearHistory()">Очистить историю</button>
       </div>
-      <p class="subtitle" style="margin-bottom: 16px;">Последние тренировки</p>
-      <div class="card" id="history-container"></div>
-      <button class="btn btn-outline" onclick="clearHistory()" style="margin-top: 8px;">Очистить историю</button>
-    </div>
-  </div>
 
-  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <div class="nav-bar">
-    <button id="nav-home" class="nav-item active" onclick="goHome()">Тренировка</button>
-    <button id="nav-history" class="nav-item" onclick="goHistory()">История</button>
+    </div>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <div class="nav-bar">
+      <button id="nav-home" class="nav-item active" onclick="goHome()">Тренировка</button>
+      <button id="nav-history" class="nav-item" onclick="goHistory()">История</button>
+    </div>
   </div>
 
   <script>
@@ -510,7 +548,7 @@
         `Упражнение ${currentExerciseIndex + 1} из ${exercisesState.length}`;
       document.getElementById('current-exercise-name').textContent = ex.name;
       document.getElementById('current-exercise-meta').textContent =
-        `Подходов: ${ex.sets.length} • Нажмите круг, когда подход выполнен`;
+        `Подходов: ${ex.sets.length}`;
       document.getElementById('exercise-weight').textContent = `${ex.weight} кг`;
 
       const container = document.getElementById('sets-container');
@@ -602,7 +640,7 @@
     function renderSummary(record) {
       const box = document.getElementById('summary-box');
       box.innerHTML = `
-        <div style="font-weight: 700; margin-bottom: 10px;">${record.date}</div>
+        <div style="font-weight: 700; margin-bottom: 8px;">${record.date}</div>
         ${record.exercises.map(ex => `
           <div class="summary-row">
             <span>${ex.name} <span style="color:#8E8E93;">(${ex.weight} кг)</span></span>
