@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="LiteFitness">
-  <meta name="theme-color" content="#ffffff">
-    <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#F2F2F7">
+  <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
   <title>LiteFitness</title>
   <style>
@@ -19,12 +19,13 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #ffffff;
-      color: #000000;
-      line-height: 1.4;
-      padding-bottom: 80px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: #F2F2F7;
+      color: #1C1C1E;
+      line-height: 1.35;
+      padding-bottom: 96px;
       user-select: none;
+      -webkit-font-smoothing: antialiased;
     }
 
     .container {
@@ -33,153 +34,293 @@
       padding: 20px 16px;
     }
 
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+
     h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #8E8E93;
+      font-weight: 500;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      background: #000000;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 17px;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      opacity: 0.8;
+      transform: scale(0.99);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: #1C1C1E;
+      border: 1.5px solid #D1D1D6;
+    }
+
+    /* Главный экран: список плана */
+    .plan-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #F2F2F7;
+    }
+
+    .plan-item:last-child {
+      border-bottom: none;
+    }
+
+    .plan-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .plan-weight {
+      font-size: 15px;
+      font-weight: 700;
+      color: #8E8E93;
+      background: #F2F2F7;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
+    /* Экран тренировки */
+    .workout-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .progress-pill {
+      font-size: 14px;
+      font-weight: 700;
+      color: #8E8E93;
+      background: #E5E5EA;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    .cancel-link {
+      background: none;
+      border: none;
+      color: #FF3B30;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 6px 4px;
+    }
+
+    .exercise-title {
       font-size: 28px;
       font-weight: 800;
       letter-spacing: -0.5px;
       margin-bottom: 4px;
     }
 
-    .subtitle {
-      font-size: 14px;
-      color: #666;
-      margin-bottom: 24px;
-    }
-
-    .card {
-      border: 1px solid #e5e5e5;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-      background: #fff;
-    }
-
-    .btn {
-      display: block;
-      width: 100%;
-      background: #000;
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 17px;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .btn:active {
-      opacity: 0.8;
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: #000;
-      border: 1px solid #000;
-    }
-
-    .exercise-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
     .exercise-meta {
       font-size: 14px;
-      color: #666;
-      margin-bottom: 16px;
+      color: #8E8E93;
+      margin-bottom: 18px;
     }
 
-    .set-row {
+    /* Блок веса сверху */
+    .weight-panel {
+      background: #F8F8FA;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .weight-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #8E8E93;
+      margin-bottom: 10px;
+    }
+
+    .weight-control {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid #f0f0f0;
+      justify-content: center;
+      gap: 22px;
     }
 
-    .set-row:last-child {
-      border-bottom: none;
+    .weight-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      font-size: 24px;
+      font-weight: 600;
+      color: #1C1C1E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .weight-btn:active {
+      background: #E5E5EA;
+    }
+
+    .weight-value {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      min-width: 120px;
+      color: #000;
+    }
+
+    /* Карточки подходов ниже */
+    .set-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E5EA;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .set-card.done {
+      background: #F8F8FA;
+      border-color: #000000;
+    }
+
+    .set-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
     .set-number {
-      font-weight: 700;
       font-size: 16px;
-      width: 64px;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stepper button {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid #d0d0d0;
-      background: #fff;
-      font-size: 20px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stepper span {
-      min-width: 44px;
-      text-align: center;
       font-weight: 700;
-      font-size: 16px;
     }
 
     .check-btn {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      border: 2px solid #000;
-      background: #fff;
+      border: 2px solid #C7C7CC;
+      background: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 16px;
-      font-weight: bold;
+      font-weight: 800;
+      color: transparent;
     }
 
     .check-btn.done {
-      background: #000;
-      color: #fff;
+      background: #000000;
+      border-color: #000000;
+      color: #FFFFFF;
     }
 
+    /* Строка повторений на всю ширину */
+    .reps-full-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: #F2F2F7;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .reps-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .reps-btn:active {
+      background: #E5E5EA;
+    }
+
+    .reps-value {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-align: center;
+      flex: 1;
+      padding: 0 8px;
+    }
+
+    /* Нижняя навигация */
     .nav-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.95);
-      border-top: 1px solid #e5e5e5;
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 1px solid #E5E5EA;
       display: flex;
       justify-content: space-around;
-      padding: 10px 0 20px;
-      backdrop-filter: blur(10px);
+      padding: 10px 0 24px;
+      backdrop-filter: blur(16px);
     }
 
     .nav-item {
       font-size: 14px;
-      font-weight: 600;
-      color: #888;
+      font-weight: 700;
+      color: #8E8E93;
       background: none;
       border: none;
-      padding: 8px 16px;
+      padding: 8px 20px;
     }
 
     .nav-item.active {
-      color: #000;
+      color: #000000;
     }
 
+    /* История */
     .history-item {
-      border-bottom: 1px solid #e5e5e5;
+      border-bottom: 1px solid #F2F2F7;
       padding: 14px 0;
     }
 
@@ -190,12 +331,24 @@
     .history-date {
       font-weight: 700;
       font-size: 16px;
+      margin-bottom: 4px;
     }
 
     .history-details {
       font-size: 14px;
-      color: #555;
-      margin-top: 4px;
+      color: #666;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #F2F2F7;
+      font-size: 15px;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
     }
 
     .hidden {
@@ -208,27 +361,41 @@
   <div class="container">
     <!-- ГЛАВНЫЙ ЭКРАН -->
     <div id="view-home">
-      <h1>LiteFitness</h1>
-      <p class="subtitle">Тренировка A • Базовые упражнения</p>
+      <div class="top-header">
+        <h1>LiteFitness</h1>
+        <span class="subtitle">Тренировка A</span>
+      </div>
 
       <div class="card">
-        <div style="font-size: 15px; color: #555; margin-bottom: 8px;">Сегодняшний план:</div>
-        <div id="plan-list" style="font-weight: 600; font-size: 16px;"></div>
+        <div style="font-size: 13px; font-weight: 700; color: #8E8E93; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;">Сегодняшний план</div>
+        <div id="plan-list"></div>
       </div>
 
       <button class="btn" onclick="startWorkout()">Начать тренировку</button>
     </div>
 
-    <!-- ЭКРАН АКТИВНОЙ ТРЕНИРОВКИ -->
+    <!-- ЭКРАН ТРЕНИРОВКИ -->
     <div id="view-workout" class="hidden">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <span id="exercise-progress" style="font-weight: 700; font-size: 14px; color: #666;">Упражнение 1 / 4</span>
-        <button onclick="cancelWorkout()" style="background: none; border: none; color: #888; font-size: 14px;">Отмена</button>
+      <div class="workout-top">
+        <span id="exercise-progress" class="progress-pill">Упражнение 1 из 4</span>
+        <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
       </div>
 
       <div class="card">
         <div id="current-exercise-name" class="exercise-title"></div>
         <div id="current-exercise-meta" class="exercise-meta"></div>
+
+        <!-- Вес вынесен наверх одним числом -->
+        <div class="weight-panel">
+          <div class="weight-label">Вес на снаряде</div>
+          <div class="weight-control">
+            <button class="weight-btn" onclick="changeExerciseWeight(-2.5)">−</button>
+            <div id="exercise-weight" class="weight-value">40 кг</div>
+            <button class="weight-btn" onclick="changeExerciseWeight(2.5)">+</button>
+          </div>
+        </div>
+
+        <!-- Подходы: повторения на всю ширину строки -->
         <div id="sets-container"></div>
       </div>
 
@@ -238,18 +405,22 @@
 
     <!-- ЭКРАН ЗАВЕРШЕНИЯ -->
     <div id="view-done" class="hidden">
-      <h1>Готово!</h1>
-      <p class="subtitle">Тренировка сохранена</p>
+      <div class="top-header">
+        <h1>Готово!</h1>
+      </div>
+      <p class="subtitle" style="margin-bottom: 16px;">Тренировка сохранена</p>
       <div class="card" id="summary-box"></div>
       <button class="btn" onclick="goHome()">На главный экран</button>
     </div>
 
     <!-- ЭКРАН ИСТОРИИ -->
     <div id="view-history" class="hidden">
-      <h1>История</h1>
-      <p class="subtitle">Последние тренировки</p>
+      <div class="top-header">
+        <h1>История</h1>
+      </div>
+      <p class="subtitle" style="margin-bottom: 16px;">Последние тренировки</p>
       <div class="card" id="history-container"></div>
-      <button class="btn btn-outline" onclick="clearHistory()" style="margin-top: 12px;">Очистить историю</button>
+      <button class="btn btn-outline" onclick="clearHistory()" style="margin-top: 8px;">Очистить историю</button>
     </div>
   </div>
 
@@ -269,11 +440,9 @@
       { name: 'Пресс', setsCount: 3, defaultReps: 15, defaultWeight: 0 }
     ];
 
-    let currentWorkout = null;
     let currentExerciseIndex = 0;
     let exercisesState = [];
 
-    // Инициализация
     function init() {
       renderPlan();
       renderHistory();
@@ -282,12 +451,14 @@
 
     function renderPlan() {
       const planList = document.getElementById('plan-list');
-      planList.innerHTML = DEFAULT_EXERCISES
-        .map(ex => `<div style="padding: 4px 0;">• ${ex.name} (${ex.setsCount} подх.)</div>`)
-        .join('');
+      planList.innerHTML = DEFAULT_EXERCISES.map(ex => `
+        <div class="plan-item">
+          <div class="plan-name">${ex.name}</div>
+          <div class="plan-weight">${ex.defaultWeight} кг</div>
+        </div>
+      `).join('');
     }
 
-    // Переключение экранов
     function showView(viewId) {
       ['view-home', 'view-workout', 'view-done', 'view-history'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
@@ -311,14 +482,13 @@
       updateNav('history');
     }
 
-    // Логика тренировки
     function startWorkout() {
       currentExerciseIndex = 0;
       exercisesState = DEFAULT_EXERCISES.map(ex => ({
         name: ex.name,
+        weight: ex.defaultWeight,
         sets: Array.from({ length: ex.setsCount }, () => ({
           reps: ex.defaultReps,
-          weight: ex.defaultWeight,
           done: false
         }))
       }));
@@ -330,7 +500,6 @@
 
     function cancelWorkout() {
       if (confirm('Отменить текущую тренировку без сохранения?')) {
-        currentWorkout = null;
         goHome();
       }
     }
@@ -338,34 +507,30 @@
     function renderCurrentExercise() {
       const ex = exercisesState[currentExerciseIndex];
       document.getElementById('exercise-progress').textContent =
-        `Упражнение ${currentExerciseIndex + 1} / ${exercisesState.length}`;
+        `Упражнение ${currentExerciseIndex + 1} из ${exercisesState.length}`;
       document.getElementById('current-exercise-name').textContent = ex.name;
       document.getElementById('current-exercise-meta').textContent =
-        `Подходов: ${ex.sets.length}`;
+        `Подходов: ${ex.sets.length} • Нажмите круг, когда подход выполнен`;
+      document.getElementById('exercise-weight').textContent = `${ex.weight} кг`;
 
       const container = document.getElementById('sets-container');
       container.innerHTML = '';
 
       ex.sets.forEach((set, index) => {
-        const row = document.createElement('div');
-        row.className = 'set-row';
-        row.innerHTML = `
-          <div class="set-number">#${index + 1}</div>
-          <div class="stepper">
-            <button onclick="changeVal(${index}, 'weight', -2.5)">−</button>
-            <span>${set.weight} кг</span>
-            <button onclick="changeVal(${index}, 'weight', 2.5)">+</button>
+        const card = document.createElement('div');
+        card.className = `set-card ${set.done ? 'done' : ''}`;
+        card.innerHTML = `
+          <div class="set-header">
+            <div class="set-number">Подход ${index + 1}</div>
+            <button class="check-btn ${set.done ? 'done' : ''}" onclick="toggleSet(${index})">✓</button>
           </div>
-          <div class="stepper">
-            <button onclick="changeVal(${index}, 'reps', -1)">−</button>
-            <span>${set.reps} повт</span>
-            <button onclick="changeVal(${index}, 'reps', 1)">+</button>
+          <div class="reps-full-row">
+            <button class="reps-btn" onclick="changeReps(${index}, -1)">−</button>
+            <span class="reps-value">${set.reps} повторений</span>
+            <button class="reps-btn" onclick="changeReps(${index}, 1)">+</button>
           </div>
-          <button class="check-btn ${set.done ? 'done' : ''}" onclick="toggleSet(${index})">
-            ${set.done ? '✓' : ''}
-          </button>
         `;
-        container.appendChild(row);
+        container.appendChild(card);
       });
 
       const nextBtn = document.getElementById('next-exercise-btn');
@@ -380,9 +545,15 @@
       }
     }
 
-    function changeVal(setIndex, field, delta) {
+    function changeExerciseWeight(delta) {
+      const ex = exercisesState[currentExerciseIndex];
+      ex.weight = Math.max(0, +(ex.weight + delta).toFixed(1));
+      renderCurrentExercise();
+    }
+
+    function changeReps(setIndex, delta) {
       const set = exercisesState[currentExerciseIndex].sets[setIndex];
-      set[field] = Math.max(0, +(set[field] + delta).toFixed(1));
+      set.reps = Math.max(1, set.reps + delta);
       renderCurrentExercise();
     }
 
@@ -417,6 +588,7 @@
         }),
         exercises: exercisesState.map(ex => ({
           name: ex.name,
+          weight: ex.weight,
           completedSets: ex.sets.filter(s => s.done).length,
           totalSets: ex.sets.length
         }))
@@ -430,16 +602,16 @@
     function renderSummary(record) {
       const box = document.getElementById('summary-box');
       box.innerHTML = `
-        <div style="font-weight: 700; margin-bottom: 8px;">${record.date}</div>
+        <div style="font-weight: 700; margin-bottom: 10px;">${record.date}</div>
         ${record.exercises.map(ex => `
-          <div style="font-size: 15px; padding: 4px 0; color: #333;">
-            ${ex.name}: выполнено <b>${ex.completedSets}</b> из ${ex.totalSets}
+          <div class="summary-row">
+            <span>${ex.name} <span style="color:#8E8E93;">(${ex.weight} кг)</span></span>
+            <b>${ex.completedSets}/${ex.totalSets}</b>
           </div>
         `).join('')}
       `;
     }
 
-    // История и localStorage
     function getHistory() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -459,7 +631,7 @@
       const history = getHistory();
 
       if (history.length === 0) {
-        container.innerHTML = '<div style="color: #888; text-align: center; padding: 16px;">Пока нет завершённых тренировок</div>';
+        container.innerHTML = '<div style="color: #8E8E93; text-align: center; padding: 16px;">Пока нет завершённых тренировок</div>';
         return;
       }
 
@@ -467,7 +639,7 @@
         <div class="history-item">
           <div class="history-date">${item.date}</div>
           <div class="history-details">
-            ${item.exercises.map(ex => `${ex.name}: ${ex.completedSets}/${ex.totalSets}`).join(' • ')}
+            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}`).join(' • ')}
           </div>
         </div>
       `).join('');
@@ -480,11 +652,13 @@
       }
     }
 
-    init();    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./service-worker.js');
       });
     }
+
+    init();
   </script>
 </body>
 </html>
