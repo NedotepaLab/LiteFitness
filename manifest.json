@@ -1,6 +1,6 @@
 {
-  "name": "LiteFitness",
-  "short_name": "LiteFitness",
+  "name": "Додик Фитнес",
+  "short_name": "Додик Фитнес",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
