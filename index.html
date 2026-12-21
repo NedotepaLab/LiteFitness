@@ -738,6 +738,39 @@
 #view-progress .ai-card{padding:12px;margin:0}
 @media(max-height:720px){.main-area{padding-top:12px}.home-intro{gap:8px}#view-home .top-header{margin-bottom:7px}#view-home .segmented-control{margin-bottom:6px}.home-start{min-height:54px!important;margin-top:6px!important}#view-progress>.view-scrollable{gap:6px}}
 
+
+/* iOS-inspired home screen: softer surfaces, rounded controls, generous plan list */
+#view-home{background:linear-gradient(180deg,#FFFFFF 0%,#FAFAFC 100%)}
+#view-home .top-header{align-items:center;margin-bottom:16px}
+#view-home .top-header h1{letter-spacing:-.9px;font-weight:780}
+#view-home .subtitle{color:#8A8A91}
+#view-home .home-scroll{justify-content:flex-start;gap:14px;padding-top:4px}
+#view-home .home-intro{gap:12px}
+#view-home .metric-grid{gap:10px;margin-bottom:0}
+#view-home .metric-card{background:rgba(255,255,255,.92);border:1px solid #ECECF0;border-radius:21px;padding:14px 15px;box-shadow:0 3px 14px rgba(25,25,35,.045)}
+#view-home .metric-label{color:#85858D;font-size:11px}
+#view-home .metric-value{font-size:25px;letter-spacing:-.9px}
+#view-home .section-heading{margin:2px 3px 0}
+#view-home .section-heading strong{font-size:18px;letter-spacing:-.45px}
+#view-home .plan-card{background:rgba(255,255,255,.96);border:1px solid #E9E9EF;border-radius:24px;padding:17px 18px;box-shadow:0 5px 20px rgba(25,25,35,.055)}
+#view-home .plan-item{padding:13px 1px;border-bottom-color:#F0F0F3;gap:12px}
+#view-home .plan-name{font-size:14px;font-weight:620;letter-spacing:-.15px}
+#view-home .plan-weight{background:#F3F3F7;border:0;border-radius:999px;padding:5px 11px;font-size:12px;color:#666670}
+#view-home .home-start{margin:2px auto 0!important;min-height:56px;border-radius:19px;box-shadow:0 5px 14px rgba(0,0,0,.12);letter-spacing:-.25px}
+#view-home .segmented-control{margin:0 0 2px;background:#F1F1F6;border:1px solid #E6E6ED;border-radius:17px;padding:4px;gap:3px;box-shadow:inset 0 1px 2px rgba(20,20,30,.035)}
+#view-home .segment-btn{background:transparent;border:1px solid transparent;border-radius:13px;min-height:42px;padding:10px 5px;color:#777780;font-weight:650}
+#view-home .segment-btn.active{background:#FFFFFF;border:1px solid rgba(30,30,40,.045);color:#17171B;box-shadow:0 2px 7px rgba(20,20,30,.10)}
+#view-home .circle-theme{border-radius:50%;background:#F5F5F8;border-color:#E8E8EE;box-shadow:0 2px 8px rgba(20,20,30,.06)}
+#view-home .body-weight-badge{border-radius:16px;border:1px solid #E9E9EF;background:#F7F7FA;box-shadow:none;padding:7px 11px}
+@media(max-height:720px){
+ #view-home .home-scroll{gap:9px}
+ #view-home .home-intro{gap:8px}
+ #view-home .plan-card{padding:12px 15px}
+ #view-home .plan-item{padding:9px 1px}
+ #view-home .home-start{min-height:52px!important}
+ #view-home .segment-btn{min-height:38px;padding:8px 4px}
+}
+
 /* Home screen refinements: clear controls and subtle outlines */
 .home-header-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
 #view-home .circle-theme{width:42px;height:42px;border-width:1.5px;box-shadow:0 2px 7px rgba(0,0,0,.07)}
@@ -776,15 +809,15 @@
           </div>
         </div>
 
-        <div class="view-scrollable home-scroll"><div class="home-intro"><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div><div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
+        <div class="view-scrollable home-scroll"><div class="home-intro"><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div>
+        <div class="card plan-card"><div id="plan-list"></div></div>
+        <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button>
+        <div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
           <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
           <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
           <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
         </div>
-
-        <div class="card plan-card"><div id="plan-list"></div></div>
-
-        <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button><div id="copy-status" class="copy-status"></div></div>
+        <div id="copy-status" class="copy-status"></div></div>
       </div>
 
       <!-- ЭКРАН ТРЕНИРОВКИ -->
