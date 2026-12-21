@@ -738,6 +738,20 @@
 #view-progress .ai-card{padding:12px;margin:0}
 @media(max-height:720px){.main-area{padding-top:12px}.home-intro{gap:8px}#view-home .top-header{margin-bottom:7px}#view-home .segmented-control{margin-bottom:6px}.home-start{min-height:54px!important;margin-top:6px!important}#view-progress>.view-scrollable{gap:6px}}
 
+/* Home screen refinements: clear controls and subtle outlines */
+.home-header-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+#view-home .circle-theme{width:42px;height:42px;border-width:1.5px;box-shadow:0 2px 7px rgba(0,0,0,.07)}
+#view-home .segmented-control{background:var(--surface-2);border:1.5px solid var(--border-strong);padding:4px;gap:5px}
+#view-home .segment-btn{border:1px solid var(--border-strong);background:var(--surface);border-radius:10px;min-height:40px;transition:border-color .16s ease,background .16s ease}
+#view-home .segment-btn.active{border:1.5px solid var(--text);box-shadow:0 2px 6px rgba(0,0,0,.09)}
+#view-home .plan-card{border:1.5px solid var(--border-strong);box-shadow:0 3px 12px rgba(0,0,0,.035)}
+#view-home .metric-card{border-color:var(--border-strong);box-shadow:0 2px 8px rgba(0,0,0,.025)}
+.nav-bar{border-top:1.5px solid var(--border-strong)}
+.nav-tabs{border:1.5px solid var(--border-strong)}
+.nav-item{border:1px solid transparent}
+.nav-item.active{border-color:var(--border-strong)}
+
+
   </style>
 </head>
 <body>
@@ -753,10 +767,13 @@
             <h1>ДОДИК ФИТНЕС</h1>
             <div id="home-subtitle" class="subtitle">Тренировка 1</div>
           </div>
-          <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
-            <span class="body-weight-label">Твой вес</span>
-            <span id="body-weight-value" class="body-weight-value">— кг</span>
-          </button>
+          <div class="home-header-actions">
+            <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">☀</button>
+            <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
+              <span class="body-weight-label">Твой вес</span>
+              <span id="body-weight-value" class="body-weight-value">— кг</span>
+            </button>
+          </div>
         </div>
 
         <div class="view-scrollable home-scroll"><div class="home-intro"><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div><div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
@@ -767,7 +784,6 @@
 
         <div class="card plan-card"><div id="plan-list"></div></div>
 
-        <button class="btn start-workout-btn" onclick="startWorkout()">Начать тренировку →</button>
         <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button><div id="copy-status" class="copy-status"></div></div>
       </div>
 
@@ -776,7 +792,6 @@
         <div class="workout-top">
           <span id="exercise-progress" class="progress-pill">Упражнение 1 из 4</span>
           <div class="workout-top-right">
-            <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему">☀</button>
             <button id="rest-chip" class="rest-chip" onclick="toggleRestTimer()" title="Нажми для паузы/сброса отдыха">01:30</button>
             <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
           </div>
@@ -1102,7 +1117,7 @@
 
     function showView(viewId) {
       document.getElementById('app-nav').classList.toggle('nav-hidden', viewId === 'view-workout');
-      document.getElementById('theme-circle-btn').classList.toggle('theme-hidden', viewId !== 'view-workout');
+      document.getElementById('theme-circle-btn').classList.toggle('theme-hidden', viewId !== 'view-home');
       ['view-home', 'view-workout', 'view-done', 'view-history', 'view-progress'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
