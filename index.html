@@ -776,6 +776,7 @@
         <div class="workout-top">
           <span id="exercise-progress" class="progress-pill">Упражнение 1 из 4</span>
           <div class="workout-top-right">
+            <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему">☀</button>
             <button id="rest-chip" class="rest-chip" onclick="toggleRestTimer()" title="Нажми для паузы/сброса отдыха">01:30</button>
             <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
           </div>
@@ -820,7 +821,7 @@
       </div>
 
       <div id="view-progress" class="view hidden">
-        <div class="top-header"><h1>Прогресс</h1><button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему">☀</button></div>
+        <div class="top-header"><h1>Прогресс</h1></div>
         <p class="subtitle" style="margin-bottom:12px;">Твоя работа складывается в результат</p>
         <div class="view-scrollable" style="flex:1;">
           <div class="progress-hero"><div class="hero-kicker">ВСЕГО ТРЕНИРОВОК</div><div class="metric-value" id="progress-total">0</div><div class="hero-copy">Каждая тренировка — шаг вперёд.</div></div>
