@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="LiteFitness">
@@ -280,6 +281,13 @@
       align-items: center;
       margin-bottom: 6px;
       flex-shrink: 0;
+      gap: 6px;
+    }
+
+    .workout-top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .progress-pill {
@@ -289,6 +297,24 @@
       background: var(--segment-bg);
       padding: 4px 10px;
       border-radius: 16px;
+    }
+
+    .rest-chip {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 4px 9px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .rest-chip.running {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
     }
 
     .cancel-link {
@@ -657,7 +683,10 @@
       <div id="view-workout" class="view hidden">
         <div class="workout-top">
           <span id="exercise-progress" class="progress-pill">Упражнение 1 из 4</span>
-          <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
+          <div class="workout-top-right">
+            <button id="rest-chip" class="rest-chip" onclick="toggleRestTimer()" title="Нажми для паузы/сброса отдыха">01:30</button>
+            <button class="cancel-link" onclick="cancelWorkout()">Отмена</button>
+          </div>
         </div>
 
         <div class="exercise-title" id="current-exercise-name"></div>
@@ -726,6 +755,8 @@
     const BODY_WEIGHT_KEY = 'lite_fitness_body_weight_v1';
     const SELECTED_PLAN_KEY = 'lite_fitness_selected_plan_v1';
     const THEME_KEY = 'lite_fitness_theme_v1';
+    const LAST_WEIGHTS_KEY = 'lite_fitness_last_weights_v1';
+    const DEFAULT_REST_SECONDS = 90;
 
     const WORKOUT_PLANS = {
       w1: {
@@ -760,6 +791,8 @@
     let selectedPlanId = 'w1';
     let currentExerciseIndex = 0;
     let exercisesState = [];
+    let restSecondsLeft = DEFAULT_REST_SECONDS;
+    let restTimerId = null;
 
     function showBanner(msg) {
       const el = document.getElementById('safe-banner');
@@ -794,6 +827,71 @@
       try {
         localStorage.removeItem(key);
       } catch (e) {}
+    }
+
+    function getLastWeights() {
+      try {
+        return JSON.parse(storageGet(LAST_WEIGHTS_KEY)) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveLastWeights(exercises) {
+      const map = getLastWeights();
+      exercises.forEach(ex => {
+        map[ex.name] = ex.weight;
+      });
+      storageSet(LAST_WEIGHTS_KEY, JSON.stringify(map));
+    }
+
+    function formatRestTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateRestChip() {
+      const chip = document.getElementById('rest-chip');
+      if (!chip) return;
+      chip.textContent = formatRestTime(restSecondsLeft);
+      chip.classList.toggle('running', Boolean(restTimerId));
+    }
+
+    function stopRestTimer(reset = false) {
+      if (restTimerId) {
+        clearInterval(restTimerId);
+        restTimerId = null;
+      }
+      if (reset) {
+        restSecondsLeft = DEFAULT_REST_SECONDS;
+      }
+      updateRestChip();
+    }
+
+    function startRestTimer(seconds = DEFAULT_REST_SECONDS) {
+      stopRestTimer(false);
+      restSecondsLeft = seconds;
+      updateRestChip();
+      restTimerId = setInterval(() => {
+        restSecondsLeft -= 1;
+        if (restSecondsLeft <= 0) {
+          stopRestTimer(true);
+          if (navigator.vibrate) {
+            try { navigator.vibrate([120, 80, 120]); } catch (e) {}
+          }
+          return;
+        }
+        updateRestChip();
+      }, 1000);
+    }
+
+    function toggleRestTimer() {
+      if (restTimerId) {
+        stopRestTimer(true);
+      } else {
+        startRestTimer(restSecondsLeft > 0 ? restSecondsLeft : DEFAULT_REST_SECONDS);
+      }
     }
 
     function getCurrentTheme() {
@@ -836,6 +934,7 @@
         selectWorkoutPlan(selectedPlanId);
         renderHistory();
         updateNav('home');
+        updateRestChip();
         showView('view-home');
       } catch (e) {
         showView('view-home');
@@ -878,15 +977,22 @@
       document.getElementById('seg-home').classList.toggle('active', planId === 'home');
 
       const plan = WORKOUT_PLANS[planId];
+      const lastWeights = getLastWeights();
       document.getElementById('home-subtitle').textContent = plan.title;
 
       const planList = document.getElementById('plan-list');
-      planList.innerHTML = plan.exercises.map(ex => `
-        <div class="plan-item">
-          <div class="plan-name">${ex.name}</div>
-          <div class="plan-weight">${ex.defaultWeight > 0 ? `${ex.defaultWeight} кг` : `${ex.setsCount}×${ex.defaultReps}`}</div>
-        </div>
-      `).join('');
+      planList.innerHTML = plan.exercises.map(ex => {
+        const w = Object.prototype.hasOwnProperty.call(lastWeights, ex.name)
+          ? lastWeights[ex.name]
+          : ex.defaultWeight;
+        const badge = w > 0 ? `${w} кг` : `${ex.setsCount}×${ex.defaultReps}`;
+        return `
+          <div class="plan-item">
+            <div class="plan-name">${ex.name}</div>
+            <div class="plan-weight">${badge}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function showView(viewId) {
@@ -904,7 +1010,9 @@
     }
 
     function goHome() {
+      stopRestTimer(true);
       renderBodyWeight();
+      selectWorkoutPlan(selectedPlanId);
       showView('view-home');
       updateNav('home');
     }
@@ -916,11 +1024,15 @@
     }
 
     function startWorkout() {
+      stopRestTimer(true);
       const plan = WORKOUT_PLANS[selectedPlanId];
+      const lastWeights = getLastWeights();
       currentExerciseIndex = 0;
       exercisesState = plan.exercises.map(ex => ({
         name: ex.name,
-        weight: ex.defaultWeight,
+        weight: Object.prototype.hasOwnProperty.call(lastWeights, ex.name)
+          ? lastWeights[ex.name]
+          : ex.defaultWeight,
         sets: Array.from({ length: ex.setsCount }, () => ({
           reps: ex.defaultReps,
           done: false
@@ -994,17 +1106,25 @@
     function toggleSet(setIndex) {
       const set = exercisesState[currentExerciseIndex].sets[setIndex];
       set.done = !set.done;
+      if (set.done) {
+        startRestTimer(DEFAULT_REST_SECONDS);
+        if (navigator.vibrate) {
+          try { navigator.vibrate(35); } catch (e) {}
+        }
+      }
       renderCurrentExercise();
     }
 
     function nextExercise() {
       if (currentExerciseIndex < exercisesState.length - 1) {
+        stopRestTimer(true);
         currentExerciseIndex++;
         renderCurrentExercise();
       }
     }
 
     function finishWorkout() {
+      stopRestTimer(true);
       const totalDoneSets = exercisesState.reduce(
         (sum, ex) => sum + ex.sets.filter(s => s.done).length, 0
       );
@@ -1032,6 +1152,7 @@
         }))
       };
 
+      saveLastWeights(exercisesState);
       saveToHistory(record);
       renderSummary(record);
       showView('view-done');
@@ -1097,7 +1218,6 @@
         'Проанализируй мои тренировки из приложения LiteFitness и предложи корректировку рабочих весов/повторений.',
         `Текущий вес тела: ${bw !== null ? `${bw} кг` : 'не указан'}`,
         `Выбранный план: ${WORKOUT_PLANS[selectedPlanId].title}`,
-        '',
         'История тренировок (от новых к старым):'
       ];
 
