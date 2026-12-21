@@ -1102,7 +1102,7 @@
             <div class="set-number">Подход ${index + 1}</div>
             <button class="check-btn ${set.done ? 'done' : ''}" onclick="toggleSet(${index})">✓</button>
           </div>
-          <div class="reps-wheel" role="group" aria-label="Количество повторений" onwheel="handleRepsWheel(event, ${index})">
+          <div class="reps-wheel" role="group" aria-label="Количество повторений" onwheel="handleRepsWheel(event, ${index})" onpointerdown="startRepsSwipe(event, ${index})" onpointerup="endRepsSwipe(event, ${index})" onpointercancel="cancelRepsSwipe()">
             <span class="reps-wheel-neighbor">${Math.max(1, set.reps - 1)}</span>
             <span class="reps-wheel-current">${set.reps}<small>повт.</small></span>
             <span class="reps-wheel-neighbor">${set.reps + 1}</span>
@@ -1127,6 +1127,26 @@
       const ex = exercisesState[currentExerciseIndex];
       ex.weight = Math.max(0, +(ex.weight + delta).toFixed(1));
       renderCurrentExercise();
+    }
+
+    let repsSwipeStart = null;
+
+    function startRepsSwipe(event, setIndex) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      repsSwipeStart = { y: event.clientY, setIndex };
+    }
+
+    function endRepsSwipe(event, setIndex) {
+      if (!repsSwipeStart || repsSwipeStart.setIndex !== setIndex) return;
+      const distance = repsSwipeStart.y - event.clientY;
+      repsSwipeStart = null;
+      if (Math.abs(distance) < 12) return;
+      const steps = Math.max(1, Math.min(5, Math.round(Math.abs(distance) / 28)));
+      changeReps(setIndex, (distance > 0 ? 1 : -1) * steps);
+    }
+
+    function cancelRepsSwipe() {
+      repsSwipeStart = null;
     }
 
     function handleRepsWheel(event, setIndex) {
