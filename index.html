@@ -740,6 +740,33 @@
 
 
 
+
+/* Theme-safe home screen; keep all surfaces and text in sync with iOS theme tokens */
+#view-home{background:var(--bg)!important;color:var(--text)!important}
+#view-home .top-header h1,#view-home .home-plan-heading strong,#view-home .section-heading strong{color:var(--text)!important}
+#view-home .subtitle,#view-home .metric-label,#view-home .metric-foot{color:var(--muted)!important}
+#view-home .metric-card{background:var(--surface)!important;border:1px solid var(--border-strong)!important;color:var(--text)!important;box-shadow:var(--shadow)!important}
+#view-home .metric-value{color:var(--text)!important}
+#view-home .plan-card{background:var(--surface)!important;border:1px solid var(--border-strong)!important;color:var(--text)!important;box-shadow:var(--shadow)!important}
+#view-home .plan-item{border-bottom-color:var(--border)!important}
+#view-home .plan-name{color:var(--text)!important}
+#view-home .plan-weight{background:var(--surface-2)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+#view-home .segmented-control{background:var(--surface-2)!important;border:1px solid var(--border-strong)!important}
+#view-home .segment-btn{background:transparent!important;color:var(--muted)!important;border:1px solid transparent!important}
+#view-home .segment-btn.active{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border-strong)!important;box-shadow:0 2px 7px rgba(0,0,0,.10)}
+#view-home .home-start{background:var(--accent)!important;color:var(--accent-contrast)!important;border:1px solid var(--accent)!important}
+#view-home .body-weight-badge{background:var(--accent)!important;color:var(--accent-contrast)!important;border-color:var(--accent)!important}
+#view-home .body-weight-badge .body-weight-label,#view-home .body-weight-badge .body-weight-value{color:var(--accent-contrast)!important}
+#view-home .home-scroll{gap:13px}
+#view-home .home-plan-heading{margin:4px 4px 0}
+#view-home .plan-card{padding:19px 18px}
+#view-home .plan-item{padding:16px 1px}
+@media(max-height:720px){
+ #view-home .home-scroll{gap:9px}
+ #view-home .plan-card{padding:15px 15px}
+ #view-home .plan-item{padding:12px 1px}
+}
+
 /* Circular high-contrast body-weight control and clearer home hierarchy */
 #view-home .body-weight-badge{width:72px;height:72px;min-width:72px;border-radius:50%!important;background:var(--accent)!important;border:2px solid var(--accent)!important;color:var(--accent-contrast)!important;box-shadow:0 3px 12px rgba(0,0,0,.13);padding:5px;display:flex;align-items:center;justify-content:center}
 #view-home .body-weight-badge .body-weight-label{color:var(--accent-contrast)!important;opacity:.72;font-size:8px;letter-spacing:.35px}
@@ -836,13 +863,13 @@
             </div>
           </div>
           <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button>
-          <div class="home-plan-heading"><strong>Твой план</strong></div>
-          <div class="card plan-card"><div id="plan-list"></div></div>
           <div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
             <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
             <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
             <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
           </div>
+          <div class="home-plan-heading"><strong>Твой план</strong></div>
+          <div class="card plan-card"><div id="plan-list"></div></div>
           <div id="copy-status" class="copy-status"></div>
         </div>
       </div>
