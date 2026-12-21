@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dodikfitness-v13';
+const CACHE_NAME = 'dodikfitness-v14';
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,7 +14,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+    event.waitUntil(self.skipWaiting());
   }
 });
 
