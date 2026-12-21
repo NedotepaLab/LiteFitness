@@ -1,4 +1,4 @@
-const CACHE_NAME = 'litefitness-v11';
+const CACHE_NAME = 'dodikfitness-v12';
 const ASSETS = [
   './',
   './index.html',
