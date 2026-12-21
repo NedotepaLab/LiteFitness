@@ -1,9 +1,12 @@
-const CACHE_NAME = 'dodikfitness-v14';
+const CACHE_NAME = 'dodikfitness-v15-sync';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './sync-config.js',
+  './workout-sync.js',
+  './supabase-2.121.0.js'
 ];
 
 self.addEventListener('install', event => {
@@ -52,3 +55,4 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+

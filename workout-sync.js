@@ -1,0 +1,203 @@
+/* global WORKOUT_PLANS, renderHistory, renderProgress */
+'use strict';
+
+const dodikSync = (() => {
+  const panel = document.getElementById('workout-sync-panel');
+  const form = document.getElementById('workout-sync-login');
+  const status = document.getElementById('workout-sync-status');
+  const logout = document.getElementById('workout-sync-logout');
+  const config = window.DODIK_SYNC_CONFIG;
+  let client, owner = null, ready = false, epoch = 0, flight = null, rerun = false;
+  const ns = 'dodik-sync-v1:';
+  const dateOptions = {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'};
+
+  function read(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  }
+  function cacheKey(user) { return ns + 'history:' + user; }
+  function prefix(user) { return ns + 'queue:' + user + ':'; }
+
+  // Rebuild display fields from the trusted plan and accept only numeric set data.
+  function decode(row) {
+    const plan = Object.hasOwn(WORKOUT_PLANS, row?.plan_id) && WORKOUT_PLANS[row.plan_id];
+    const created = new Date(row?.completed_at);
+    if (!plan || !Number.isFinite(+created) || typeof row.id !== 'string' ||
+        !Array.isArray(row.exercises) || row.exercises.length !== plan.exercises.length) return null;
+    const exercises = row.exercises.map((ex, index) => {
+      const expected = plan.exercises[index];
+      if (!ex || !Number.isFinite(ex.weight) || ex.weight < 0 ||
+          !Number.isInteger(ex.totalSets) || ex.totalSets !== expected.setsCount ||
+          !Array.isArray(ex.repsList) || ex.repsList.length > ex.totalSets ||
+          !ex.repsList.every(value => Number.isSafeInteger(value) && value > 0)) return null;
+      return {name:expected.name, weight:ex.weight, totalSets:ex.totalSets,
+        completedSets:ex.repsList.length, repsList:ex.repsList};
+    });
+    if (exercises.includes(null)) return null;
+    return {id:row.id, planId:row.plan_id, planTitle:plan.title, completedAt:created.toISOString(),
+      date:created.toLocaleString('ru-RU', dateOptions), exercises};
+  }
+
+  function pending(user) {
+    const result = [];
+    const keyStart = prefix(user);
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(keyStart)) continue;
+      const row = read(key, null);
+      if (row?.user_id === user && row.id === key.slice(keyStart.length)) result.push(row);
+    }
+    return result;
+  }
+
+  function history() {
+    if (!owner) return [];
+    try {
+      const cached = read(cacheKey(owner), []);
+      const rows = [...(Array.isArray(cached) ? cached : []), ...pending(owner)];
+      return [...new Map(rows.map(decode).filter(Boolean).map(row => [row.id, row])).values()]
+        .sort((a,b) => b.completedAt.localeCompare(a.completedAt) || b.id.localeCompare(a.id));
+    } catch { return []; }
+  }
+
+  function repaint() {
+    renderHistory();
+    renderProgress();
+  }
+
+  function say(message) {
+    status.textContent = message;
+  }
+
+  function reconcile(session) {
+    const next = session?.user?.id ?? null;
+    if (ready && owner === next) return;
+    owner = next;
+    ready = true;
+    epoch++;
+    // A previous account's requests may finish, but no longer affect this UI.
+    form.hidden = Boolean(owner);
+    logout.hidden = !owner;
+    form.querySelector('input[type=password]').value = '';
+    say(owner ? 'Синхронизация подключена' : 'Войди на обоих устройствах. Старые записи останутся на этом устройстве.');
+    repaint();
+    if (owner) window.setTimeout(sync, 0);
+  }
+
+  function sync() {
+    if (!owner || !client) return;
+    if (flight) { rerun = true; return flight; }
+    if (!navigator.onLine) { say('Нет сети. Новые записи ждут отправки.'); return; }
+    const user = owner;
+    const started = epoch;
+    const current = () => epoch === started;
+    flight = (async () => {
+      try {
+        const queue = pending(user);
+        // Keep the durable queue until the matching rows are confirmed in the pull.
+        for (let i = 0; i < queue.length; i += 50) {
+          const {error} = await client.from('dodik_workouts').upsert(queue.slice(i, i + 50), {
+            onConflict:'user_id,id', ignoreDuplicates:true
+          });
+          if (!current()) return;
+          if (error) throw error;
+        }
+        let cursor = null;
+        const remote = [];
+        for (;;) {
+          let query = client.from('dodik_workouts').select('id,user_id,completed_at,plan_id,exercises')
+            .eq('user_id', user).order('id', {ascending:true}).limit(100);
+          if (cursor) query = query.gt('id', cursor);
+          const {data, error} = await query;
+          if (!current()) return;
+          if (error || !Array.isArray(data)) throw error ?? new Error('Invalid sync response');
+          remote.push(...data.filter(row => row.user_id === user));
+          if (data.length < 100) break;
+          const next = data.at(-1)?.id;
+          if (!next || next === cursor) throw new Error('Invalid sync cursor');
+          cursor = next;
+        }
+        localStorage.setItem(cacheKey(user), JSON.stringify(remote));
+        const received = new Set(remote.filter(decode).map(row => row.id));
+        for (const row of queue) if (received.has(row.id)) localStorage.removeItem(prefix(user) + row.id);
+        say(pending(user).length ? 'Есть записи, ожидающие отправки' : 'Тренировки синхронизированы');
+        repaint();
+      } catch {
+        if (current()) say('Не удалось синхронизировать. Повторим автоматически.');
+      }
+    })().finally(() => {
+      flight = null;
+      if (rerun) { rerun = false; window.setTimeout(sync, 0); }
+    });
+    return flight;
+  }
+
+  function enqueue(record, user) {
+    if (!user || owner !== user) throw new Error('Sync account changed');
+    const row = {
+      id:record.id, user_id:user, completed_at:record.completedAt, plan_id:record.planId,
+      exercises:record.exercises.map(({weight,totalSets,repsList}) => ({weight,totalSets,repsList}))
+    };
+    if (!decode(row)) throw new Error('Invalid workout data');
+    localStorage.setItem(prefix(user) + row.id, JSON.stringify(row));
+    if (!navigator.onLine) say('Сохранено на устройстве. Отправим, когда появится сеть.');
+    window.setTimeout(sync, 0);
+  }
+
+  function start() {
+    if (!config?.url || !config?.publishableKey) return;
+    panel.hidden = false;
+    const url = new URL(config.url);
+    if (url.protocol !== 'https:' || !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
+        url.port || url.username || url.password || url.pathname !== '/' ||
+        url.search || url.hash || !config.publishableKey.startsWith('sb_publishable_') ||
+        typeof window.supabase?.createClient !== 'function') {
+      say('Синхронизация не настроена. Тренировки сохраняются на устройстве.');
+      return;
+    }
+    client = window.supabase.createClient(url.origin, config.publishableKey, {
+      auth:{detectSessionInUrl:false, persistSession:true, autoRefreshToken:true},
+      realtime:{transport:window.WebSocket}
+    });
+    say('Проверяем вход…');
+    client.auth.onAuthStateChange((event, session) => {
+      // Supabase's auth callback must stay synchronous; sync runs separately.
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+        reconcile(session);
+      }
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = form.querySelector('input[type=email]');
+      const password = form.querySelector('input[type=password]');
+      const button = form.querySelector('button');
+      button.disabled = true;
+      say('Входим…');
+      try {
+        const {error} = await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+        if (error) say(navigator.onLine ? 'Вход не удался. Проверь почту и пароль.' : 'Для входа нужен интернет.');
+      } catch { say('Вход недоступен. Попробуй позже.'); }
+      finally { password.value = ''; button.disabled = false; }
+    });
+
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+      try {
+        const {error} = await client.auth.signOut({scope:'local'});
+        if (error) say('Не удалось выйти. Попробуй ещё раз.');
+      } catch { say('Не удалось выйти. Попробуй ещё раз.'); }
+      finally { logout.disabled = false; }
+    });
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', () => { if (owner) say('Нет сети. Новые записи ждут отправки.'); });
+    window.addEventListener('focus', sync);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    window.addEventListener('storage', event => {
+      if (owner && (event.key === cacheKey(owner) || event.key?.startsWith(prefix(owner)))) repaint();
+    });
+    window.setInterval(() => { if (!document.hidden) sync(); }, 60000);
+  }
+
+  return {start, enqueue, history, owner:() => owner, sync};
+})();
