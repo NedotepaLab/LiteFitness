@@ -6,11 +6,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="LiteFitness">
+  <meta name="apple-mobile-web-app-title" content="Додик Фитнес">
   <meta name="theme-color" content="#F2F2F7">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
-  <title>LiteFitness</title>
+  <title>ДОДИК ФИТНЕС</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -643,6 +643,38 @@
     .hidden {
       display: none !important;
     }
+  
+    /* ДОДИК ФИТНЕС — минималистичный интерфейс */
+    :root { --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F7F7F7; --segment-bg:#F1F1F1; --border:#EAEAEA; --border-strong:#D7D7D7; --text:#111111; --accent:#111111; --accent-contrast:#FFFFFF; --muted:#888888; --nav-bg:rgba(255,255,255,.82); }
+    .main-area { padding:18px 24px 10px; }
+    .top-header { margin-bottom:20px; }
+    h1 { font-size:25px; letter-spacing:-1px; font-weight:800; }
+    .subtitle { font-size:13px; }
+    .segmented-control { margin-bottom:18px; border-radius:14px; padding:4px; }
+    .segment-btn { padding:11px 6px; font-size:12px; }
+    .card { border-radius:18px; box-shadow:none; border-color:#EEEEEE; }
+    .btn,.start-workout-btn { min-height:60px; border-radius:18px; font-size:16px; letter-spacing:-.2px; font-weight:700; }
+    .start-workout-btn { margin-top:12px; }
+    .workout-top { margin-bottom:18px; }
+    .progress-pill { background:#F4F4F4; }
+    .rest-chip { min-width:88px; min-height:40px; border-radius:14px; }
+    .exercise-title { font-size:27px; letter-spacing:-.8px; margin-bottom:5px; }
+    .exercise-meta { margin-bottom:18px; }
+    .weight-panel { background:#F8F8F8; border:0; border-radius:18px; padding:12px 14px; margin-bottom:16px; }
+    .weight-btn { box-shadow:none; background:#FFF; border:1px solid #EAEAEA; }
+    .sets-area { gap:10px; margin-bottom:16px; }
+    .set-card { max-height:112px; border-radius:17px; padding:10px 14px; border-color:#EEEEEE; box-shadow:none; }
+    .set-card.done { background:#F8F8F8; border-color:#111; }
+    .reps-wheel { height:66px; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; border-radius:12px; background:#F8F8F8; cursor:ns-resize; touch-action:pan-y; user-select:none; }
+    .reps-wheel-neighbor { height:16px; line-height:16px; font-size:12px; color:#B8B8B8; font-variant-numeric:tabular-nums; }
+    .reps-wheel-current { display:flex; align-items:baseline; gap:6px; height:30px; line-height:30px; font-size:25px; font-weight:750; letter-spacing:-.8px; font-variant-numeric:tabular-nums; }
+    .reps-wheel-current small { font-size:11px; font-weight:600; letter-spacing:0; color:#888; }
+    .nav-bar { background:rgba(255,255,255,.78); border-top-color:#EEE; backdrop-filter:blur(24px) saturate(180%); }
+    .nav-item.active { color:#111; }
+    .body-weight-badge { border-color:#E5E5E5; box-shadow:none; }
+    .check-btn { width:30px; height:30px; }
+    @media (prefers-reduced-motion:no-preference) { .btn,.check-btn,.weight-btn { transition:transform .16s ease,opacity .16s ease; } .btn:active,.check-btn:active,.weight-btn:active { transform:scale(.98); } }
+
   </style>
 </head>
 <body>
@@ -655,7 +687,7 @@
       <div id="view-home" class="view">
         <div class="top-header">
           <div>
-            <h1>LiteFitness</h1>
+            <h1>ДОДИК ФИТНЕС</h1>
             <div id="home-subtitle" class="subtitle">Тренировка 1</div>
           </div>
           <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
@@ -675,7 +707,7 @@
           <div id="plan-list"></div>
         </div>
 
-        <button class="btn" onclick="startWorkout()">Начать тренировку</button>
+        <button class="btn start-workout-btn" onclick="startWorkout()">Начать тренировку →</button>
         <div id="copy-status" class="copy-status"></div>
       </div>
 
@@ -1070,10 +1102,10 @@
             <div class="set-number">Подход ${index + 1}</div>
             <button class="check-btn ${set.done ? 'done' : ''}" onclick="toggleSet(${index})">✓</button>
           </div>
-          <div class="reps-full-row">
-            <button class="reps-btn" onclick="changeReps(${index}, -1)">−</button>
-            <span class="reps-value">${set.reps} повторений</span>
-            <button class="reps-btn" onclick="changeReps(${index}, 1)">+</button>
+          <div class="reps-wheel" role="group" aria-label="Количество повторений" onwheel="handleRepsWheel(event, ${index})">
+            <span class="reps-wheel-neighbor">${Math.max(1, set.reps - 1)}</span>
+            <span class="reps-wheel-current">${set.reps}<small>повт.</small></span>
+            <span class="reps-wheel-neighbor">${set.reps + 1}</span>
           </div>
         `;
         container.appendChild(card);
@@ -1095,6 +1127,12 @@
       const ex = exercisesState[currentExerciseIndex];
       ex.weight = Math.max(0, +(ex.weight + delta).toFixed(1));
       renderCurrentExercise();
+    }
+
+    function handleRepsWheel(event, setIndex) {
+      event.preventDefault();
+      if (Math.abs(event.deltaY) < 1) return;
+      changeReps(setIndex, event.deltaY > 0 ? 1 : -1);
     }
 
     function changeReps(setIndex, delta) {
