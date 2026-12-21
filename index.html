@@ -34,6 +34,35 @@
       flex-direction: column;
       height: 100dvh;
       padding-top: env(safe-area-inset-top);
+      background-color: #F2F2F7;
+      position: relative;
+    }
+
+    /* Десктопный режим: форма iPhone по центру экрана */
+    @media (min-width: 768px) {
+      html, body {
+        background: radial-gradient(circle at top, #E5E5EA 0%, #D1D1D6 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+
+      .app-shell {
+        width: 412px;
+        max-width: 100%;
+        height: min(860px, calc(100dvh - 36px));
+        border-radius: 44px;
+        border: 8px solid #1C1C1E;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        padding-top: 12px;
+      }
+
+      .modal-backdrop {
+        position: absolute !important;
+        border-radius: 36px;
+      }
     }
 
     .main-area {
@@ -242,6 +271,7 @@
       color: #FF3B30;
       font-size: 14px;
       font-weight: 600;
+      cursor: pointer;
     }
 
     .exercise-title {
@@ -296,6 +326,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
     }
 
     .weight-btn:active {
@@ -363,6 +394,7 @@
       font-size: 14px;
       font-weight: 800;
       color: transparent;
+      cursor: pointer;
     }
 
     .check-btn.done {
@@ -394,6 +426,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      cursor: pointer;
     }
 
     .reps-btn:active {
@@ -426,6 +459,7 @@
       background: none;
       border: none;
       padding: 6px 16px;
+      cursor: pointer;
     }
 
     .nav-item.active {
@@ -696,264 +730,4 @@
       planList.innerHTML = plan.exercises.map(ex => `
         <div class="plan-item">
           <div class="plan-name">${ex.name}</div>
-          <div class="plan-weight">${ex.defaultWeight > 0 ? `${ex.defaultWeight} кг` : `${ex.setsCount}×${ex.defaultReps}`}</div>
-        </div>
-      `).join('');
-    }
-
-    function showView(viewId) {
-      ['view-home', 'view-workout', 'view-done', 'view-history'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      document.getElementById(viewId).classList.remove('hidden');
-    }
-
-    function updateNav(tab) {
-      document.getElementById('nav-home').classList.toggle('active', tab === 'home');
-      document.getElementById('nav-history').classList.toggle('active', tab === 'history');
-    }
-
-    function goHome() {
-      renderBodyWeight();
-      showView('view-home');
-      updateNav('home');
-    }
-
-    function goHistory() {
-      renderHistory();
-      showView('view-history');
-      updateNav('history');
-    }
-
-    function startWorkout() {
-      const plan = WORKOUT_PLANS[selectedPlanId];
-      currentExerciseIndex = 0;
-      exercisesState = plan.exercises.map(ex => ({
-        name: ex.name,
-        weight: ex.defaultWeight,
-        sets: Array.from({ length: ex.setsCount }, () => ({
-          reps: ex.defaultReps,
-          done: false
-        }))
-      }));
-
-      renderCurrentExercise();
-      showView('view-workout');
-      updateNav('home');
-    }
-
-    function cancelWorkout() {
-      if (confirm('Отменить текущую тренировку без сохранения?')) {
-        goHome();
-      }
-    }
-
-    function renderCurrentExercise() {
-      const ex = exercisesState[currentExerciseIndex];
-      document.getElementById('exercise-progress').textContent =
-        `Упражнение ${currentExerciseIndex + 1} из ${exercisesState.length}`;
-      document.getElementById('current-exercise-name').textContent = ex.name;
-      document.getElementById('current-exercise-meta').textContent =
-        `Подходов: ${ex.sets.length}`;
-      document.getElementById('exercise-weight').textContent = `${ex.weight} кг`;
-
-      const container = document.getElementById('sets-container');
-      container.innerHTML = '';
-
-      ex.sets.forEach((set, index) => {
-        const card = document.createElement('div');
-        card.className = `set-card ${set.done ? 'done' : ''}`;
-        card.innerHTML = `
-          <div class="set-header">
-            <div class="set-number">Подход ${index + 1}</div>
-            <button class="check-btn ${set.done ? 'done' : ''}" onclick="toggleSet(${index})">✓</button>
-          </div>
-          <div class="reps-full-row">
-            <button class="reps-btn" onclick="changeReps(${index}, -1)">−</button>
-            <span class="reps-value">${set.reps} повторений</span>
-            <button class="reps-btn" onclick="changeReps(${index}, 1)">+</button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      const nextBtn = document.getElementById('next-exercise-btn');
-      const finishBtn = document.getElementById('finish-workout-btn');
-
-      if (currentExerciseIndex === exercisesState.length - 1) {
-        nextBtn.classList.add('hidden');
-        finishBtn.classList.remove('hidden');
-      } else {
-        nextBtn.classList.remove('hidden');
-        finishBtn.classList.add('hidden');
-      }
-    }
-
-    function changeExerciseWeight(delta) {
-      const ex = exercisesState[currentExerciseIndex];
-      ex.weight = Math.max(0, +(ex.weight + delta).toFixed(1));
-      renderCurrentExercise();
-    }
-
-    function changeReps(setIndex, delta) {
-      const set = exercisesState[currentExerciseIndex].sets[setIndex];
-      set.reps = Math.max(1, set.reps + delta);
-      renderCurrentExercise();
-    }
-
-    function toggleSet(setIndex) {
-      const set = exercisesState[currentExerciseIndex].sets[setIndex];
-      set.done = !set.done;
-      renderCurrentExercise();
-    }
-
-    function nextExercise() {
-      if (currentExerciseIndex < exercisesState.length - 1) {
-        currentExerciseIndex++;
-        renderCurrentExercise();
-      }
-    }
-
-    function finishWorkout() {
-      const totalDoneSets = exercisesState.reduce(
-        (sum, ex) => sum + ex.sets.filter(s => s.done).length, 0
-      );
-
-      if (totalDoneSets === 0) {
-        if (!confirm('Вы не отметили ни одного подхода. Всё равно сохранить тренировку?')) {
-          return;
-        }
-      }
-
-      const planTitle = WORKOUT_PLANS[selectedPlanId].title;
-      const record = {
-        planId: selectedPlanId,
-        planTitle,
-        date: new Date().toLocaleString('ru-RU', {
-          day: '2-digit', month: '2-digit', year: 'numeric',
-          hour: '2-digit', minute: '2-digit'
-        }),
-        exercises: exercisesState.map(ex => ({
-          name: ex.name,
-          weight: ex.weight,
-          completedSets: ex.sets.filter(s => s.done).length,
-          totalSets: ex.sets.length
-        }))
-      };
-
-      saveToHistory(record);
-      renderSummary(record);
-      showView('view-done');
-    }
-
-    function renderSummary(record) {
-      const box = document.getElementById('summary-box');
-      box.innerHTML = `
-        <div style="font-weight: 700; margin-bottom: 8px;">${record.planTitle ? `${record.planTitle} • ` : ''}${record.date}</div>
-        ${record.exercises.map(ex => `
-          <div class="summary-row">
-            <span>${ex.name} <span style="color:#8E8E93;">(${ex.weight} кг)</span></span>
-            <b>${ex.completedSets}/${ex.totalSets}</b>
-          </div>
-        `).join('')}
-      `;
-    }
-
-    function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveToHistory(record) {
-      const history = getHistory();
-      history.unshift(record);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-    }
-
-    function renderHistory() {
-      const container = document.getElementById('history-container');
-      const history = getHistory();
-
-      if (history.length === 0) {
-        container.innerHTML = '<div style="color: #8E8E93; text-align: center; padding: 16px;">Пока нет завершённых тренировок</div>';
-        return;
-      }
-
-      container.innerHTML = history.map(item => `
-        <div class="history-item">
-          <div class="history-date">${item.planTitle ? `${item.planTitle} • ` : ''}${item.date}</div>
-          <div class="history-details">
-            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}`).join(' • ')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function clearHistory() {
-      if (confirm('Точно удалить всю историю тренировок?')) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderHistory();
-      }
-    }
-
-    function buildAIReport() {
-      const bw = getBodyWeight();
-      const history = getHistory();
-      const lines = [
-        'Проанализируй мои тренировки из приложения LiteFitness и предложи корректировку рабочих весов/повторений.',
-        `Текущий вес тела: ${bw !== null ? `${bw} кг` : 'не указан'}`,
-        `Выбранный план: ${WORKOUT_PLANS[selectedPlanId].title}`,
-        '',
-        'История тренировок (от новых к старым):'
-      ];
-
-      if (history.length === 0) {
-        lines.push('- Пока нет сохранённых тренировок.');
-      } else {
-        history.slice(0, 15).forEach(item => {
-          const exText = item.exercises
-            .map(ex => `${ex.name}: ${ex.weight} кг, ${ex.completedSets}/${ex.totalSets} подходов`)
-            .join('; ');
-          lines.push(`- [${item.planTitle || 'Тренировка'}] ${item.date} — ${exText}`);
-        });
-      }
-
-      return lines.join('\n');
-    }
-
-    async function copyStatsForAI() {
-      const report = buildAIReport();
-      const statusEl = document.getElementById('copy-status');
-
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(report);
-          statusEl.textContent = 'Скопировано в буфер обмена';
-          return;
-        }
-      } catch (e) {
-        // Fallback ниже
-      }
-
-      document.getElementById('export-textarea').value = report;
-      document.getElementById('export-modal').classList.remove('hidden');
-      statusEl.textContent = 'Открой окно копирования';
-    }
-
-    function closeExportModal() {
-      document.getElementById('export-modal').classList.add('hidden');
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js');
-      });
-    }
-
-    init();
-  </script>
-</body>
-</html>
+          <div class="plan-weight">${ex.defaultWeight > 0 ? `${ex.defaultWeight} кг` : `${ex.sets
