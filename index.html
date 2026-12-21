@@ -675,6 +675,44 @@
     .check-btn { width:30px; height:30px; }
     @media (prefers-reduced-motion:no-preference) { .btn,.check-btn,.weight-btn { transition:transform .16s ease,opacity .16s ease; } .btn:active,.check-btn:active,.weight-btn:active { transform:scale(.98); } }
 
+
+/* Dashboard redesign */
+.main-area{padding:22px 20px 12px}
+.home-scroll{overflow-y:auto;padding-bottom:12px}
+.home-intro{margin:4px 0 16px}
+.home-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.3px;color:var(--muted);margin-bottom:7px}
+.home-greeting{font-size:30px;line-height:1.04;letter-spacing:-1.3px;font-weight:850;margin:12px 0}
+.home-greeting span{color:#999}
+.hero-card{background:#111;color:#fff;border-radius:23px;padding:19px;margin-bottom:13px;position:relative;overflow:hidden}
+.hero-kicker{font-size:10px;color:#aaa;font-weight:800;letter-spacing:1px}
+.hero-title{font-size:23px;line-height:1.13;font-weight:800;letter-spacing:-.6px;margin:9px 0}
+.hero-copy{font-size:12px;color:#bbb;line-height:1.5;max-width:250px}
+.hero-action{margin-top:15px;border:0;border-radius:12px;padding:11px 14px;background:#fff;color:#111;font-weight:800}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px}
+.metric-label{font-size:11px;color:var(--muted);font-weight:650}
+.metric-value{font-size:24px;font-weight:850;letter-spacing:-.8px;margin-top:5px}
+.metric-foot{font-size:10px;color:var(--muted)}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:5px 1px 9px}
+.section-heading strong{font-size:17px;letter-spacing:-.4px}
+.plan-card{padding:14px}.plan-card .plan-item{padding:11px 0}
+.plan-card .plan-name{font-size:13px}.plan-card .plan-weight{font-size:11px}
+.nav-bar{padding:9px 15px calc(10px + env(safe-area-inset-bottom));gap:8px}
+.nav-tabs{flex:1;justify-content:space-around;gap:0;background:var(--surface-2);padding:4px;border-radius:15px}
+.nav-item{flex:1;padding:10px 4px;border-radius:11px;font-size:11px}
+.nav-item.active{background:var(--surface);box-shadow:0 1px 5px rgba(0,0,0,.08)}
+.progress-hero{background:#111;color:#fff;border-radius:21px;padding:18px;margin-bottom:12px}
+.progress-hero .metric-value{font-size:32px;color:#fff}
+.progress-bars{display:flex;align-items:end;gap:8px;height:112px;padding:12px 3px 0}
+.progress-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;height:100%}
+.progress-bar{width:100%;max-width:28px;min-height:4px;border-radius:7px;background:#111}
+.progress-bar-col small{font-size:9px;color:var(--muted)}
+.progress-stat-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.progress-stat-row:last-child{border:0}
+.ai-card{border:1px solid var(--border);background:var(--surface-2);border-radius:18px;padding:15px;margin-bottom:12px}
+.ai-card p{font-size:12px;line-height:1.5;color:var(--muted);margin-top:5px}
+@media(max-height:700px){.home-greeting{font-size:26px}.hero-card{padding:15px}.home-intro{margin-bottom:8px}}
+
   </style>
 </head>
 <body>
@@ -687,7 +725,7 @@
       <div id="view-home" class="view">
         <div class="top-header">
           <div>
-            <h1>ДОДИК ФИТНЕС</h1>
+            <div class="home-eyebrow">ТВОЙ ТРЕНИРОВОЧНЫЙ ДНЕВНИК</div><h1>ДОДИК ФИТНЕС</h1>
             <div id="home-subtitle" class="subtitle">Тренировка 1</div>
           </div>
           <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
@@ -696,19 +734,16 @@
           </button>
         </div>
 
-        <div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
+        <div class="view-scrollable home-scroll"><div class="home-intro"><div class="home-greeting">Становись<br><span>сильнее.</span></div><div class="hero-card"><div class="hero-kicker">ТВОЯ СЛЕДУЮЩАЯ ЦЕЛЬ</div><div class="hero-title">Стабильность важнее идеала.</div><div class="hero-copy">Две качественные тренировки в неделю — отличный фундамент.</div><button class="hero-action" onclick="startWorkout()">Начать тренировку →</button></div><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div><div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
           <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
           <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
           <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
         </div>
 
-        <div class="card" style="flex: 0 0 auto;">
-          <div style="font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;">Сегодняшний план</div>
-          <div id="plan-list"></div>
-        </div>
+        <div class="card plan-card"><div id="plan-list"></div></div>
 
         <button class="btn start-workout-btn" onclick="startWorkout()">Начать тренировку →</button>
-        <div id="copy-status" class="copy-status"></div>
+        <div id="copy-status" class="copy-status"></div></div>
       </div>
 
       <!-- ЭКРАН ТРЕНИРОВКИ -->
@@ -759,6 +794,16 @@
         <button class="btn btn-outline" onclick="clearHistory()">Очистить историю</button>
       </div>
 
+      <div id="view-progress" class="view hidden">
+        <div class="top-header"><h1>Прогресс</h1></div>
+        <p class="subtitle" style="margin-bottom:12px;">Твоя работа складывается в результат</p>
+        <div class="view-scrollable" style="flex:1;">
+          <div class="progress-hero"><div class="hero-kicker">ВСЕГО ТРЕНИРОВОК</div><div class="metric-value" id="progress-total">0</div><div class="hero-copy">Каждая тренировка — шаг вперёд.</div></div>
+          <div class="card"><div class="section-heading"><strong>Активность за 7 дней</strong></div><div class="progress-bars" id="progress-bars"></div></div>
+          <div class="card"><div class="section-heading"><strong>Показатели</strong></div><div id="progress-stats"></div></div>
+          <div class="ai-card"><strong>AI-тренер</strong><p>Подготовь дневник для ChatGPT и получи разбор нагрузки и рекомендации.</p><button class="btn" style="margin-top:12px;" onclick="copyStatsForAI()">Подготовить отчёт для AI →</button></div>
+        </div>
+      </div>
     </div>
 
     <!-- НИЖНЯЯ НАВИГАЦИЯ -->
@@ -767,6 +812,7 @@
       <div class="nav-tabs">
         <button id="nav-home" class="nav-item active" onclick="goHome()">Тренировка</button>
         <button id="nav-history" class="nav-item" onclick="goHistory()">История</button>
+        <button id="nav-progress" class="nav-item" onclick="goProgress()">Прогресс</button>
       </div>
       <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему">☀</button>
     </div>
@@ -965,6 +1011,7 @@
         renderBodyWeight();
         selectWorkoutPlan(selectedPlanId);
         renderHistory();
+        renderProgress();
         updateNav('home');
         updateRestChip();
         showView('view-home');
@@ -1028,7 +1075,7 @@
     }
 
     function showView(viewId) {
-      ['view-home', 'view-workout', 'view-done', 'view-history'].forEach(id => {
+      ['view-home', 'view-workout', 'view-done', 'view-history', 'view-progress'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1039,6 +1086,7 @@
     function updateNav(tab) {
       document.getElementById('nav-home').classList.toggle('active', tab === 'home');
       document.getElementById('nav-history').classList.toggle('active', tab === 'history');
+      document.getElementById('nav-progress').classList.toggle('active', tab === 'progress');
     }
 
     function goHome() {
@@ -1053,6 +1101,12 @@
       renderHistory();
       showView('view-history');
       updateNav('history');
+    }
+
+    function goProgress() {
+      renderProgress();
+      showView('view-progress');
+      updateNav('progress');
     }
 
     function startWorkout() {
@@ -1241,6 +1295,29 @@
       const history = getHistory();
       history.unshift(record);
       storageSet(STORAGE_KEY, JSON.stringify(history));
+    }
+
+    function renderProgress() {
+      const history = getHistory();
+      const now = new Date();
+      const weekStart = new Date(now); weekStart.setHours(0,0,0,0); weekStart.setDate(now.getDate()-6);
+      const recent = history.filter(item => { const d = parseHistoryDate(item.date); return d && d >= weekStart; });
+      document.getElementById('home-total-workouts').textContent = history.length;
+      document.getElementById('home-week-workouts').textContent = recent.length;
+      document.getElementById('progress-total').textContent = history.length;
+      const counts = Array.from({length:7},()=>0);
+      history.forEach(item => { const d=parseHistoryDate(item.date); if(!d) return; const diff=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-d)/86400000); if(diff>=0&&diff<7) counts[6-diff]++; });
+      const max = Math.max(1,...counts);
+      const labels = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+      document.getElementById('progress-bars').innerHTML = counts.map((n,i) => '<div class="progress-bar-col"><div class="progress-bar" style="height:'+Math.max(4,n/max*78)+'px;opacity:'+(n?1:.18)+'"></div><small>'+labels[(now.getDay()+i+6)%7]+'</small></div>').join('');
+      const totalSets = history.reduce((a,item)=>a+item.exercises.reduce((b,ex)=>b+(ex.completedSets||0),0),0);
+      const best = history.reduce((a,item)=>Math.max(a,...item.exercises.map(ex=>Number(ex.weight)||0)),0);
+      document.getElementById('progress-stats').innerHTML = '<div class="progress-stat-row"><span>Тренировок за 7 дней</span><b>'+recent.length+'</b></div><div class="progress-stat-row"><span>Выполнено подходов</span><b>'+totalSets+'</b></div><div class="progress-stat-row"><span>Максимальный рабочий вес</span><b>'+best+' кг</b></div>';
+    }
+
+    function parseHistoryDate(value) {
+      const m = (value||'').match(/(\\d{2})\\.(\\d{2})\\.(\\d{4})/);
+      return m ? new Date(Number(m[3]),Number(m[2])-1,Number(m[1])) : null;
     }
 
     function renderHistory() {
