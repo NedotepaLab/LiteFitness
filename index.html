@@ -739,6 +739,25 @@
 @media(max-height:720px){.main-area{padding-top:12px}.home-intro{gap:8px}#view-home .top-header{margin-bottom:7px}#view-home .segmented-control{margin-bottom:6px}.home-start{min-height:54px!important;margin-top:6px!important}#view-progress>.view-scrollable{gap:6px}}
 
 
+
+/* Circular high-contrast body-weight control and clearer home hierarchy */
+#view-home .body-weight-badge{width:72px;height:72px;min-width:72px;border-radius:50%!important;background:var(--accent)!important;border:2px solid var(--accent)!important;color:var(--accent-contrast)!important;box-shadow:0 3px 12px rgba(0,0,0,.13);padding:5px;display:flex;align-items:center;justify-content:center}
+#view-home .body-weight-badge .body-weight-label{color:var(--accent-contrast)!important;opacity:.72;font-size:8px;letter-spacing:.35px}
+#view-home .body-weight-badge .body-weight-value{color:var(--accent-contrast)!important;font-size:13px;font-weight:800}
+#view-home .home-scroll{gap:13px;justify-content:flex-start;padding-top:5px}
+#view-home .home-start{order:0;margin:3px auto 0!important;width:calc(100% - 18px);min-height:58px;border-radius:19px}
+#view-home .home-plan-heading{padding:1px 4px 0;margin-top:3px}
+#view-home .home-plan-heading strong{font-size:18px;letter-spacing:-.4px}
+#view-home .plan-card{padding:17px 18px;border-radius:23px}
+#view-home .plan-item{padding:13px 1px}
+#view-home .segmented-control{margin-top:2px}
+@media(max-height:720px){
+ #view-home .home-scroll{gap:9px}
+ #view-home .plan-card{padding:12px 15px}
+ #view-home .plan-item{padding:9px 1px}
+ #view-home .home-start{min-height:52px!important}
+}
+
 /* iOS-inspired home screen: softer surfaces, rounded controls, generous plan list */
 #view-home{background:linear-gradient(180deg,#FFFFFF 0%,#FAFAFC 100%)}
 #view-home .top-header{align-items:center;margin-bottom:16px}
@@ -809,15 +828,23 @@
           </div>
         </div>
 
-        <div class="view-scrollable home-scroll"><div class="home-intro"><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div>
-        <div class="card plan-card"><div id="plan-list"></div></div>
-        <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button>
-        <div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
-          <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
-          <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
-          <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
+        <div class="view-scrollable home-scroll">
+          <div class="home-intro">
+            <div class="metric-grid">
+              <div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div>
+              <div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div>
+            </div>
+          </div>
+          <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button>
+          <div class="home-plan-heading"><strong>Твой план</strong></div>
+          <div class="card plan-card"><div id="plan-list"></div></div>
+          <div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
+            <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
+            <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
+            <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
+          </div>
+          <div id="copy-status" class="copy-status"></div>
         </div>
-        <div id="copy-status" class="copy-status"></div></div>
       </div>
 
       <!-- ЭКРАН ТРЕНИРОВКИ -->
