@@ -713,6 +713,31 @@
 .ai-card p{font-size:12px;line-height:1.5;color:var(--muted);margin-top:5px}
 @media(max-height:700px){.home-greeting{font-size:26px}.hero-card{padding:15px}.home-intro{margin-bottom:8px}}
 
+
+/* Compact single-screen dashboard and distraction-free workout */
+.nav-hidden{display:none!important}
+.theme-hidden{display:none!important}
+.home-scroll{overflow:hidden!important;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 0 4px}
+.home-intro{margin:0;display:flex;flex-direction:column;gap:12px}
+.home-intro .metric-grid{margin:0}
+.home-intro .section-heading{margin:0}
+.home-start{margin:10px auto 0!important;width:100%;max-width:340px;min-height:60px}
+.hero-card,.home-greeting,.home-eyebrow{display:none!important}
+#view-home{overflow:hidden}
+#view-home .top-header{margin-bottom:12px}
+#view-home .segmented-control{margin-bottom:10px}
+#view-home .plan-card{padding:10px 14px}
+#view-home .plan-card .plan-item{padding:7px 0}
+#view-home .metric-card{padding:10px 12px}
+#view-home .metric-value{font-size:21px}
+#view-progress{overflow:hidden}
+#view-progress>.view-scrollable{overflow:hidden!important;display:flex;flex-direction:column;gap:10px}
+#view-progress .progress-hero{margin:0;padding:13px 16px}
+#view-progress .card{padding:12px;margin:0}
+#view-progress .progress-bars{height:82px;padding-top:5px}
+#view-progress .ai-card{padding:12px;margin:0}
+@media(max-height:720px){.main-area{padding-top:12px}.home-intro{gap:8px}#view-home .top-header{margin-bottom:7px}#view-home .segmented-control{margin-bottom:6px}.home-start{min-height:54px!important;margin-top:6px!important}#view-progress>.view-scrollable{gap:6px}}
+
   </style>
 </head>
 <body>
@@ -725,7 +750,7 @@
       <div id="view-home" class="view">
         <div class="top-header">
           <div>
-            <div class="home-eyebrow">ТВОЙ ТРЕНИРОВОЧНЫЙ ДНЕВНИК</div><h1>ДОДИК ФИТНЕС</h1>
+            <h1>ДОДИК ФИТНЕС</h1>
             <div id="home-subtitle" class="subtitle">Тренировка 1</div>
           </div>
           <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
@@ -734,7 +759,7 @@
           </button>
         </div>
 
-        <div class="view-scrollable home-scroll"><div class="home-intro"><div class="home-greeting">Становись<br><span>сильнее.</span></div><div class="hero-card"><div class="hero-kicker">ТВОЯ СЛЕДУЮЩАЯ ЦЕЛЬ</div><div class="hero-title">Стабильность важнее идеала.</div><div class="hero-copy">Две качественные тренировки в неделю — отличный фундамент.</div><button class="hero-action" onclick="startWorkout()">Начать тренировку →</button></div><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div><div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
+        <div class="view-scrollable home-scroll"><div class="home-intro"><div class="metric-grid"><div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div><div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div></div><div class="section-heading"><strong>Твой план</strong></div></div><div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
           <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
           <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
           <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
@@ -743,7 +768,7 @@
         <div class="card plan-card"><div id="plan-list"></div></div>
 
         <button class="btn start-workout-btn" onclick="startWorkout()">Начать тренировку →</button>
-        <div id="copy-status" class="copy-status"></div></div>
+        <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button><div id="copy-status" class="copy-status"></div></div>
       </div>
 
       <!-- ЭКРАН ТРЕНИРОВКИ -->
@@ -795,7 +820,7 @@
       </div>
 
       <div id="view-progress" class="view hidden">
-        <div class="top-header"><h1>Прогресс</h1></div>
+        <div class="top-header"><h1>Прогресс</h1><button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему">☀</button></div>
         <p class="subtitle" style="margin-bottom:12px;">Твоя работа складывается в результат</p>
         <div class="view-scrollable" style="flex:1;">
           <div class="progress-hero"><div class="hero-kicker">ВСЕГО ТРЕНИРОВОК</div><div class="metric-value" id="progress-total">0</div><div class="hero-copy">Каждая тренировка — шаг вперёд.</div></div>
@@ -807,14 +832,14 @@
     </div>
 
     <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-    <div class="nav-bar">
-      <button class="circle-btn circle-ai" onclick="copyStatsForAI()" title="Скопировать для ChatGPT">GPT</button>
+    <div class="nav-bar" id="app-nav">
+      
       <div class="nav-tabs">
         <button id="nav-home" class="nav-item active" onclick="goHome()">Тренировка</button>
         <button id="nav-history" class="nav-item" onclick="goHistory()">История</button>
         <button id="nav-progress" class="nav-item" onclick="goProgress()">Прогресс</button>
       </div>
-      <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему">☀</button>
+      
     </div>
   </div>
 
@@ -1075,6 +1100,8 @@
     }
 
     function showView(viewId) {
+      document.getElementById('app-nav').classList.toggle('nav-hidden', viewId === 'view-workout');
+      document.getElementById('theme-circle-btn').classList.toggle('theme-hidden', viewId !== 'view-workout');
       ['view-home', 'view-workout', 'view-done', 'view-history', 'view-progress'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
