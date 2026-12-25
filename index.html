@@ -829,6 +829,10 @@
 .nav-tabs{border:1.5px solid var(--border-strong)}
 .nav-item{border:1px solid transparent}
 .nav-item.active{border-color:var(--border-strong)}
+#view-home .plan-card{flex:0 1 auto;min-height:0;overflow-y:auto}
+#view-home #plan-list.long-plan .plan-item{padding:7px 1px}
+#view-home .plan-weight{flex-shrink:0;white-space:nowrap}
+#view-home #copy-status:empty{display:none}
 
 
   </style>
@@ -984,12 +988,14 @@
 
     const WORKOUT_PLANS = {
       w1: {
-        title: 'Тренировка 1',
+        title: 'Грудь и трицепс',
         exercises: [
-          { name: 'Жим лёжа', setsCount: 4, defaultReps: 10, defaultWeight: 40 },
-          { name: 'Приседания', setsCount: 4, defaultReps: 10, defaultWeight: 50 },
-          { name: 'Тяга штанги в наклоне', setsCount: 3, defaultReps: 10, defaultWeight: 35 },
-          { name: 'Пресс', setsCount: 3, defaultReps: 15, defaultWeight: 0 }
+          { name: 'Жим лёжа', setsCount: 4, defaultReps: 8, defaultWeight: 40, restSeconds: 180 },
+          { name: 'Жим гантелей на наклонной', setsCount: 3, defaultReps: 10, defaultWeight: 0, restSeconds: 120 },
+          { name: 'Бабочка', setsCount: 3, defaultReps: 12, defaultWeight: 0, restSeconds: 90 },
+          { name: 'Разгибание рук с канатом', setsCount: 3, defaultReps: 12, defaultWeight: 0, restSeconds: 90 },
+          { name: 'Разгибание рук обратным хватом', setsCount: 3, defaultReps: 12, defaultWeight: 0, restSeconds: 90 },
+          { name: 'Пресс', setsCount: 3, defaultReps: 15, defaultWeight: 0, restSeconds: 60 }
         ]
       },
       w2: {
@@ -1089,7 +1095,7 @@
         restTimerId = null;
       }
       if (reset) {
-        restSecondsLeft = DEFAULT_REST_SECONDS;
+        restSecondsLeft = exercisesState[currentExerciseIndex]?.restSeconds || DEFAULT_REST_SECONDS;
       }
       updateRestChip();
     }
@@ -1207,6 +1213,7 @@
       document.getElementById('home-subtitle').textContent = plan.title;
 
       const planList = document.getElementById('plan-list');
+      planList.classList.toggle('long-plan', plan.exercises.length > 4);
       planList.innerHTML = plan.exercises.map(ex => {
         const w = Object.prototype.hasOwnProperty.call(lastWeights, ex.name)
           ? lastWeights[ex.name]
@@ -1271,6 +1278,7 @@
       currentExerciseIndex = 0;
       exercisesState = plan.exercises.map(ex => ({
         name: ex.name,
+        restSeconds: ex.restSeconds || DEFAULT_REST_SECONDS,
         weight: Object.prototype.hasOwnProperty.call(lastWeights, ex.name)
           ? lastWeights[ex.name]
           : ex.defaultWeight,
@@ -1280,6 +1288,7 @@
         }))
       }));
 
+      stopRestTimer(true);
       renderCurrentExercise();
       showView('view-workout');
       updateNav('home');
@@ -1374,7 +1383,7 @@
       const set = exercisesState[currentExerciseIndex].sets[setIndex];
       set.done = !set.done;
       if (set.done) {
-        startRestTimer(DEFAULT_REST_SECONDS);
+        startRestTimer(exercisesState[currentExerciseIndex].restSeconds);
         if (navigator.vibrate) {
           try { navigator.vibrate(35); } catch (e) {}
         }
@@ -1384,8 +1393,8 @@
 
     function nextExercise() {
       if (currentExerciseIndex < exercisesState.length - 1) {
-        stopRestTimer(true);
         currentExerciseIndex++;
+        stopRestTimer(true);
         renderCurrentExercise();
       }
     }
