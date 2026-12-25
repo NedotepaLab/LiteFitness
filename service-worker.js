@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dodikfitness-v16-chest-plan';
+const CACHE_NAME = 'dodikfitness-v17-technique';
 const APP_SHELL = [
   './',
   './index.html',
