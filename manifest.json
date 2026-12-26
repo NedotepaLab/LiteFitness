@@ -3,8 +3,8 @@
   "short_name": "Додик Фитнес",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#121314",
+  "theme_color": "#121314",
   "icons": [
     {
       "src": "./icon.svg",

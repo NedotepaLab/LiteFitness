@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dodikfitness-v21-clean-dashboard';
+const CACHE_NAME = 'dodikfitness-v22-dark-sport';
 const APP_SHELL = [
   './',
   './index.html',
@@ -55,4 +55,5 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+
 

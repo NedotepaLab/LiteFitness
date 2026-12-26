@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Додик Фитнес">
-  <meta name="theme-color" content="#F2F2F7">
+  <meta name="theme-color" content="#121314">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
   <title>ДОДИК ФИТНЕС</title>
@@ -824,6 +824,42 @@
  #view-home .plan-card .plan-item,#view-home #plan-list.long-plan .plan-item{min-height:42px;padding:8px 0}
 }
 
+
+/* Dark Sport: shared palette and compact dashboard. */
+html[data-theme="dark"]{--bg:#121314;--surface:#202123;--surface-2:#2B2C2F;--segment-bg:#242527;--border:#343538;--border-strong:#404145;--text:#F5F5F5;--accent:#C5FF45;--accent-contrast:#111507;--muted:#AFB0B7;--nav-bg:rgba(32,33,35,.96);--shadow:none;color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+.main-area{padding:22px 20px 12px;min-height:0}
+.card{border-color:var(--border)}
+#view-home .top-header{margin:8px 0 22px;gap:10px}
+#view-home #home-subtitle{font-size:22px;line-height:1.15;letter-spacing:-.7px}
+#view-home .home-header-actions{gap:7px;flex-direction:row-reverse}
+#view-home .body-weight-badge{min-width:64px;height:40px;border-radius:999px!important;padding:0 12px}
+#view-home .body-weight-badge .body-weight-value{margin:0;font-size:14px;white-space:nowrap}
+#view-home .circle-theme{width:40px;height:40px;font-size:22px}
+#view-home .home-scroll{gap:18px;padding:0;justify-content:flex-start}
+#view-home .metric-grid{gap:10px}
+#view-home .metric-card{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:15px}
+#view-home .metric-label{font-size:12px}
+#view-home .metric-value{font-size:18px;line-height:1;margin:0;letter-spacing:0}
+#view-home .segment-btn{min-height:40px;font-size:12px}
+html[data-theme="dark"] #view-home .segment-btn.active{background:var(--accent)!important;color:var(--accent-contrast)!important;border-color:var(--accent)!important;box-shadow:none}
+#view-home .plan-card{padding:0 16px;flex:1;min-height:0;border-radius:22px}
+#view-home #plan-list{min-height:100%}
+#view-home .plan-card .plan-item,#view-home #plan-list.long-plan .plan-item{min-height:48px;padding:11px 0;gap:10px}
+#view-home .plan-name{font-size:14px;line-height:1.3}
+#view-home .plan-weight{border:0!important;border-radius:999px;padding:6px 10px;font-size:13px}
+#view-home .home-start{order:initial;min-height:56px;margin:4px 0 6px!important;border-radius:19px;font-size:17px}
+.nav-bar{background:var(--bg);border:0;padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav-tabs{background:var(--nav-bg);border:1px solid var(--border);border-radius:22px;padding:6px;gap:4px}
+.nav-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:60px;padding:7px 3px 12px;font-size:11px;font-weight:600;color:var(--muted)}
+.nav-item svg{width:23px;height:23px}
+.nav-item.active{color:var(--accent);background:transparent;box-shadow:none;border-color:transparent}
+.nav-item.active::after{content:"";position:absolute;bottom:2px;left:20%;right:20%;height:3px;background:var(--accent);border-radius:4px}
+.progress-bar{background:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:370px){.main-area{padding-left:14px;padding-right:14px}#view-home #home-subtitle{font-size:19px}#view-home .home-header-actions{gap:5px}#view-home .body-weight-badge{min-width:58px;padding:0 9px}}
+@media(max-height:740px){.main-area{padding-top:12px}#view-home .top-header{margin:0 0 12px}#view-home .home-scroll{gap:10px}#view-home .metric-card{padding:10px 6px}#view-home .plan-card .plan-item,#view-home #plan-list.long-plan .plan-item{min-height:40px;padding:7px 0}#view-home .home-start{min-height:50px!important;margin:0!important}.nav-item{min-height:52px;padding-top:4px}.nav-bar{padding-top:4px}}
+
 </style>
 </head>
 <body>
@@ -839,8 +875,8 @@
             <div id="home-subtitle" class="subtitle">Тренировка 1</div>
           </div>
           <div class="home-header-actions">
-            <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
-              <span class="body-weight-label">Вес</span>
+            <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела" aria-label="Изменить вес тела">
+              
               <span id="body-weight-value" class="body-weight-value">— кг</span>
             </button>
             <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">☀</button>
@@ -850,17 +886,17 @@
         <div class="view-scrollable home-scroll">
           <div class="home-intro">
             <div class="metric-grid">
-              <div class="metric-card"><div class="metric-label">Тренировок всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div>
-              <div class="metric-card"><div class="metric-label">За 7 дней</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div>
+              <div class="metric-card"><div class="metric-label">Всего</div><div class="metric-value" id="home-total-workouts">0</div><div class="metric-foot">сохранено в дневнике</div></div>
+              <div class="metric-card"><div class="metric-label">За неделю</div><div class="metric-value" id="home-week-workouts">0</div><div class="metric-foot">тренировок</div></div>
             </div>
           </div>
-          <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button>
           <div class="segmented-control" role="tablist" aria-label="Выбор тренировки">
             <button id="seg-w1" class="segment-btn active" onclick="selectWorkoutPlan('w1')">Тренировка 1</button>
             <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
-            <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
+            <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Дома</button>
           </div>
           <div class="card plan-card"><div id="plan-list"></div></div>
+          <button class="btn start-workout-btn home-start" onclick="startWorkout()">Начать тренировку →</button>
 
         </div>
       </div>
@@ -948,9 +984,9 @@
     <div class="nav-bar" id="app-nav">
       
       <div class="nav-tabs">
-        <button id="nav-home" class="nav-item active" onclick="goHome()">Тренировка</button>
-        <button id="nav-history" class="nav-item" onclick="goHistory()">История</button>
-        <button id="nav-progress" class="nav-item" onclick="goProgress()">Прогресс</button>
+        <button id="nav-home" class="nav-item active" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8v8m-3-6v4m15-6v8m3-6v4M6 12h12"/></svg><span>Тренировка</span></button>
+        <button id="nav-history" class="nav-item" onclick="goHistory()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>История</span></button>
+        <button id="nav-progress" class="nav-item" onclick="goProgress()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6m7 6V9m7 11V4"/></svg><span>Прогресс</span></button>
       </div>
       
     </div>
@@ -1131,6 +1167,7 @@
       const normalized = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', normalized);
       storageSet(THEME_KEY, normalized);
+      storageSet('dodik_sport_theme_v1', normalized);
 
       const themeBtn = document.getElementById('theme-circle-btn');
       if (themeBtn) {
@@ -1139,7 +1176,7 @@
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
-        metaTheme.setAttribute('content', normalized === 'dark' ? '#000000' : '#F2F2F7');
+        metaTheme.setAttribute('content', normalized === 'dark' ? '#121314' : '#FFFFFF');
       }
     }
 
@@ -1148,8 +1185,8 @@
     }
 
     function initTheme() {
-      const saved = storageGet(THEME_KEY);
-      setTheme(saved === 'dark' ? 'dark' : 'light');
+      const sportTheme = storageGet('dodik_sport_theme_v1');
+      setTheme(sportTheme === 'light' ? 'light' : 'dark');
     }
 
     function init() {
@@ -1744,4 +1781,5 @@
   </script>
 </body>
 </html>
+
 
