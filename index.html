@@ -854,6 +854,19 @@
 #export-textarea{-webkit-user-select:text;font-size:16px}
 #export-modal .modal-card{max-height:90dvh;overflow:auto}
 #history-container{min-height:0}
+    .weight-panel, .reps-wheel, .progress-pill { background:var(--surface-2); color:var(--text); }
+    .weight-btn { background:var(--surface); border-color:var(--border-strong); }
+    .weight-btn, .weight-value, .reps-wheel-current, .weight-label { color:var(--accent); }
+    .reps-wheel-current small, .reps-wheel-neighbor { color:var(--text); opacity:.75; }
+    .set-card { border-color:var(--border); container-type:size; position:relative; }
+    .set-card.done { background:var(--surface); border-color:var(--accent); }
+    @container (height < 92px) {
+      .set-header { height:100%; flex:none; }
+      .reps-wheel { position:absolute; inset:3px 26% 3px 32%; width:auto; height:auto; }
+    }
+    @container (height < 62px) {
+      .reps-wheel-neighbor { display:none; }
+    }
   </style>
 </head>
 <body>
