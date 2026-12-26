@@ -405,29 +405,8 @@
       margin-bottom: 10px;
     }
 
-    .set-card {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 6px 10px;
-      min-height: 0;
-      max-height: 92px;
-    }
 
-    .set-card.done {
-      background: var(--surface-2);
-      border-color: var(--accent);
-    }
 
-    .set-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
 
     .set-number {
       font-size: 13px;
@@ -435,65 +414,11 @@
       color: var(--text);
     }
 
-    .check-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid var(--border-strong);
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 800;
-      color: transparent;
-      cursor: pointer;
-    }
 
-    .check-btn.done {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-contrast);
-    }
 
-    .reps-full-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      background: var(--surface-2);
-      border-radius: 10px;
-      padding: 4px 6px;
-    }
 
-    .reps-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: none;
-      background: var(--surface);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-      cursor: pointer;
-    }
 
-    .reps-btn:active {
-      background: var(--segment-bg);
-    }
 
-    .reps-value {
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-      text-align: center;
-      flex: 1;
-      padding: 0 6px;
-    }
 
     .nav-bar {
       flex-shrink: 0;
@@ -663,17 +588,10 @@
     .weight-panel { background:#F8F8F8; border:0; border-radius:18px; padding:12px 14px; margin-bottom:16px; }
     .weight-btn { box-shadow:none; background:#FFF; border:1px solid #EAEAEA; }
     .sets-area { gap:10px; margin-bottom:16px; }
-    .set-card { max-height:112px; border-radius:17px; padding:10px 14px; border-color:#EEEEEE; box-shadow:none; }
-    .set-card.done { background:#F8F8F8; border-color:#111; }
-    .reps-wheel { height:66px; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; border-radius:12px; background:#F8F8F8; cursor:ns-resize; touch-action:pan-y; user-select:none; }
-    .reps-wheel-neighbor { height:16px; line-height:16px; font-size:12px; color:#B8B8B8; font-variant-numeric:tabular-nums; }
-    .reps-wheel-current { display:flex; align-items:baseline; gap:6px; height:30px; line-height:30px; font-size:25px; font-weight:750; letter-spacing:-.8px; font-variant-numeric:tabular-nums; }
-    .reps-wheel-current small { font-size:11px; font-weight:600; letter-spacing:0; color:#888; }
     .nav-bar { background:rgba(255,255,255,.78); border-top-color:#EEE; backdrop-filter:blur(24px) saturate(180%); }
     .nav-item.active { color:#111; }
     .body-weight-badge { border-color:#E5E5E5; box-shadow:none; }
-    .check-btn { width:30px; height:30px; }
-    @media (prefers-reduced-motion:no-preference) { .btn,.check-btn,.weight-btn { transition:transform .16s ease,opacity .16s ease; } .btn:active,.check-btn:active,.weight-btn:active { transform:scale(.98); } }
+    @media (prefers-reduced-motion:no-preference) { .btn,.step-rep,.weight-btn { transition:transform .16s ease,opacity .16s ease; } .btn:active,.step-rep:active,.weight-btn:active { transform:scale(.98); } }
 
 
 /* Dashboard redesign */
@@ -854,19 +772,26 @@
 #export-textarea{-webkit-user-select:text;font-size:16px}
 #export-modal .modal-card{max-height:90dvh;overflow:auto}
 #history-container{min-height:0}
-    .weight-panel, .reps-wheel, .progress-pill { background:var(--surface-2); color:var(--text); }
+    .weight-panel, .progress-pill { background:var(--surface-2); color:var(--text); }
     .weight-btn { background:var(--surface); border-color:var(--border-strong); }
-    .weight-btn, .weight-value, .reps-wheel-current, .weight-label { color:var(--accent); }
-    .reps-wheel-current small, .reps-wheel-neighbor { color:var(--text); opacity:.75; }
-    .set-card { border-color:var(--border); container-type:size; position:relative; }
-    .set-card.done { background:var(--surface); border-color:var(--accent); }
-    @container (height < 92px) {
-      .set-header { height:100%; flex:none; }
-      .reps-wheel { position:absolute; inset:3px 26% 3px 32%; width:auto; height:auto; }
+    .weight-btn, .weight-value, .weight-label { color:var(--accent); }
+    .sets-area { overflow-y:auto; }
+    .set-card {
+      display:grid; grid-template-columns:1fr 44px 68px 44px;
+      align-items:center; gap:5px; padding:2px 10px;
+      flex:1 0 52px; max-height:100px;
+      background:var(--surface); border:1px solid var(--border); border-radius:17px;
     }
-    @container (height < 62px) {
-      .reps-wheel-neighbor { display:none; }
+    .step-rep, .rep-input {
+      height:44px; color:var(--accent); background:var(--surface-2);
+      border:0; border-radius:14px; font-size:24px; font-weight:700;
+      touch-action:manipulation; text-align:center; padding:0;
     }
+    .step-rep { border-radius:50%; cursor:pointer; }
+    .rep-input { width:100%; min-width:0; background:transparent; font-variant-numeric:tabular-nums; }
+    .exercise-actions { display:flex; gap:8px; }
+    .exercise-actions .btn { flex:1; width:auto; padding:8px; font-size:15px; }
+    #previous-exercise-btn { flex:0 0 76px; background:var(--surface-2); color:var(--text); border:1px solid var(--border-strong); }
   </style>
 </head>
 <body>
@@ -936,8 +861,11 @@
 
         <div id="sets-container" class="sets-area"></div>
 
+        <div class="exercise-actions">
+          <button id="previous-exercise-btn" class="btn hidden" onclick="previousExercise()">Назад</button>
         <button id="next-exercise-btn" class="btn" onclick="nextExercise()">Следующее упражнение</button>
         <button id="finish-workout-btn" class="btn hidden" onclick="finishWorkout()">Завершить тренировку</button>
+        </div>
       </div>
 
       <!-- ЭКРАН ЗАВЕРШЕНИЯ -->
@@ -1323,8 +1251,7 @@
           ? lastWeights[ex.name]
           : ex.defaultWeight,
         sets: Array.from({ length: ex.setsCount }, () => ({
-          reps: ex.defaultReps,
-          done: false
+          reps: ex.defaultReps
         }))
       }));
 
@@ -1429,7 +1356,7 @@
         `Упражнение ${currentExerciseIndex + 1} из ${exercisesState.length}`;
       document.getElementById('current-exercise-name').textContent = ex.name;
       document.getElementById('current-exercise-meta').textContent =
-        `Подходов: ${ex.sets.length}`;
+        `Подходов: ${ex.sets.length} · ${ex.name.includes('сек') ? 'сек.' : 'повт.'}`;
       document.getElementById('exercise-weight').textContent = `${ex.weight} кг`;
 
       const container = document.getElementById('sets-container');
@@ -1437,21 +1364,22 @@
 
       ex.sets.forEach((set, index) => {
         const card = document.createElement('div');
-        card.className = `set-card ${set.done ? 'done' : ''}`;
+        card.className = 'set-card';
+        const unit = ex.name.includes('сек') ? 'сек.' : 'повт.';
+        const label = `Подход ${index + 1}`;
         card.innerHTML = `
-          <div class="set-header">
-            <div class="set-number">Подход ${index + 1}</div>
-            <button class="check-btn ${set.done ? 'done' : ''}" onclick="toggleSet(${index})">✓</button>
-          </div>
-          <div class="reps-wheel" role="group" aria-label="Количество повторений" onwheel="handleRepsWheel(event, ${index})" onpointerdown="startRepsSwipe(event, ${index})" onpointerup="endRepsSwipe(event, ${index})" onpointercancel="cancelRepsSwipe()">
-            <span class="reps-wheel-neighbor">${Math.max(1, set.reps - 1)}</span>
-            <span class="reps-wheel-current">${set.reps}<small>повт.</small></span>
-            <span class="reps-wheel-neighbor">${set.reps + 1}</span>
-          </div>
+          <div class="set-number">${label}</div>
+          <button class="step-rep" aria-label="${label}, уменьшить" onclick="changeReps(${index}, -1)">−</button>
+          <input class="rep-input" id="rep-${index}" aria-label="${label}, ${unit}" inputmode="numeric" maxlength="3"
+            value="${set.reps}" onfocus="this.select()" oninput="editReps(${index}, this)"
+            onblur="this.value=exercisesState[currentExerciseIndex].sets[${index}].reps"
+            onkeydown="if(event.key==='Enter') this.blur()">
+          <button class="step-rep" aria-label="${label}, увеличить" onclick="changeReps(${index}, 1)">+</button>
         `;
         container.appendChild(card);
       });
 
+      document.getElementById('previous-exercise-btn').classList.toggle('hidden', currentExerciseIndex === 0);
       const nextBtn = document.getElementById('next-exercise-btn');
       const finishBtn = document.getElementById('finish-workout-btn');
 
@@ -1470,47 +1398,21 @@
       renderCurrentExercise();
     }
 
-    let repsSwipeStart = null;
-
-    function startRepsSwipe(event, setIndex) {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      repsSwipeStart = { y: event.clientY, setIndex };
+    function editReps(index, input) {
+      input.value = input.value.replace(/\D/g, '');
+      exercisesState[currentExerciseIndex].sets[index].reps = Number(input.value);
     }
 
-    function endRepsSwipe(event, setIndex) {
-      if (!repsSwipeStart || repsSwipeStart.setIndex !== setIndex) return;
-      const distance = repsSwipeStart.y - event.clientY;
-      repsSwipeStart = null;
-      if (Math.abs(distance) < 12) return;
-      const steps = Math.max(1, Math.min(5, Math.round(Math.abs(distance) / 28)));
-      changeReps(setIndex, (distance > 0 ? 1 : -1) * steps);
+    function changeReps(index, delta) {
+      const set = exercisesState[currentExerciseIndex].sets[index];
+      set.reps = Math.min(999, Math.max(0, set.reps + delta));
+      document.getElementById('rep-' + index).value = set.reps;
     }
 
-    function cancelRepsSwipe() {
-      repsSwipeStart = null;
-    }
-
-    function handleRepsWheel(event, setIndex) {
-      event.preventDefault();
-      if (Math.abs(event.deltaY) < 1) return;
-      changeReps(setIndex, event.deltaY > 0 ? 1 : -1);
-    }
-
-    function changeReps(setIndex, delta) {
-      const set = exercisesState[currentExerciseIndex].sets[setIndex];
-      set.reps = Math.max(1, set.reps + delta);
-      renderCurrentExercise();
-    }
-
-    function toggleSet(setIndex) {
-      const set = exercisesState[currentExerciseIndex].sets[setIndex];
-      set.done = !set.done;
-      if (set.done) {
-        startRestTimer(exercisesState[currentExerciseIndex].restSeconds);
-        if (navigator.vibrate) {
-          try { navigator.vibrate(35); } catch (e) {}
-        }
-      }
+    function previousExercise() {
+      if (currentExerciseIndex === 0) return;
+      currentExerciseIndex--;
+      stopRestTimer(true);
       renderCurrentExercise();
     }
 
@@ -1525,11 +1427,11 @@
     function finishWorkout() {
       stopRestTimer(true);
       const totalDoneSets = exercisesState.reduce(
-        (sum, ex) => sum + ex.sets.filter(s => s.done).length, 0
+        (sum, ex) => sum + ex.sets.filter(s => s.reps > 0).length, 0
       );
 
       if (totalDoneSets === 0) {
-        if (!confirm('Вы не отметили ни одного подхода. Всё равно сохранить тренировку?')) {
+        if (!confirm('Во всех подходах указано 0. Всё равно сохранить тренировку?')) {
           return;
         }
       }
@@ -1546,9 +1448,9 @@
         exercises: exercisesState.map(ex => ({
           name: ex.name,
           weight: ex.weight,
-          completedSets: ex.sets.filter(s => s.done).length,
+          completedSets: ex.sets.filter(s => s.reps > 0).length,
           totalSets: ex.sets.length,
-          repsList: ex.sets.filter(s => s.done).map(s => s.reps)
+          repsList: ex.sets.filter(s => s.reps > 0).map(s => s.reps)
         }))
       };
 
