@@ -731,7 +731,7 @@
 #view-home .metric-card{padding:10px 12px}
 #view-home .metric-value{font-size:21px}
 #view-progress{overflow:hidden}
-#view-progress>.view-scrollable{overflow:hidden!important;display:flex;flex-direction:column;gap:10px}
+#view-progress>.view-scrollable{overflow-y:auto!important;min-height:0;padding-bottom:8px;display:flex;flex-direction:column;gap:10px}
 #view-progress .progress-hero{margin:0;padding:13px 16px}
 #view-progress .card{padding:12px;margin:0}
 #view-progress .progress-bars{height:82px;padding-top:5px}
@@ -844,6 +844,16 @@
     #tech ol{padding-left:22px;margin:16px 0}
     #tech li{padding:5px 0 6px 4px;line-height:1.4;font-size:16px}
     #tech li::marker{font-weight:700}
+#view-progress>.view-scrollable>*{flex-shrink:0}
+#view-progress .ai-card p{display:none}
+#view-progress .ai-card strong{display:none}
+#view-progress .ai-card{padding:0;background:transparent;border:none}
+#view-progress .ai-card .btn{margin:0!important}
+#copy-status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom));background:var(--accent);color:var(--accent-contrast);border-radius:18px;padding:12px 18px;z-index:101;pointer-events:none;width:max-content;max-width:90vw}
+#copy-status:empty{display:none}
+#export-textarea{-webkit-user-select:text;font-size:16px}
+#export-modal .modal-card{max-height:90dvh;overflow:auto}
+#history-container{min-height:0}
   </style>
 </head>
 <body>
@@ -883,7 +893,7 @@
           </div>
           <div class="home-plan-heading"><strong>Твой план</strong></div>
           <div class="card plan-card"><div id="plan-list"></div></div>
-          <div id="copy-status" class="copy-status"></div>
+
         </div>
       </div>
 
@@ -935,7 +945,7 @@
         <p class="subtitle" style="margin-bottom: 12px;">Последние тренировки</p>
         <div class="card view-scrollable" id="history-container" style="flex: 1;"></div>
         <details class="card" id="workout-sync-panel" hidden style="flex:none;margin-bottom:8px;">
-          <summary>Синхронизация</summary>
+          <summary>Синхронизация</summary><div id="sync-account" style="overflow-wrap:anywhere;font-size:14px;margin-top:8px"></div>
           <p id="workout-sync-status" role="status" style="font-size:12px;color:var(--muted);margin:8px 0;"></p>
           <form id="workout-sync-login" hidden>
             <label style="display:block;margin-bottom:6px;">Почта
@@ -946,7 +956,7 @@
             </label>
             <button type="submit" class="btn btn-outline">Войти</button>
           </form>
-          <button type="button" class="btn btn-outline" id="workout-sync-logout" hidden>Выйти</button>
+          <button type="button" class="btn btn-outline" id="workout-sync-logout" hidden>Выйти на этом устройстве</button>
         </details>
         <button class="btn btn-outline" id="clear-history-btn" onclick="clearHistory()">Очистить историю</button>
       </div>
@@ -958,7 +968,7 @@
           <div class="progress-hero"><div class="hero-kicker">ВСЕГО ТРЕНИРОВОК</div><div class="metric-value" id="progress-total">0</div><div class="hero-copy">Каждая тренировка — шаг вперёд.</div></div>
           <div class="card"><div class="section-heading"><strong>Активность за 7 дней</strong></div><div class="progress-bars" id="progress-bars"></div></div>
           <div class="card"><div class="section-heading"><strong>Показатели</strong></div><div id="progress-stats"></div></div>
-          <div class="ai-card"><strong>AI-тренер</strong><p>Подготовь дневник для ChatGPT и получи разбор нагрузки и рекомендации.</p><button class="btn" style="margin-top:12px;" onclick="copyStatsForAI()">Подготовить отчёт для AI →</button></div>
+          <div class="ai-card"><strong>AI-тренер</strong><p>Подготовь дневник для ChatGPT и получи разбор нагрузки и рекомендации.</p><button class="btn" style="margin-top:12px;" onclick="copyStatsForAI()">Скопировать отчёт для ChatGPT</button></div>
         </div>
       </div>
     </div>
@@ -975,6 +985,7 @@
     </div>
   </div>
 
+  <div id="copy-status" class="copy-status" role="status"></div>
   <dialog id="tech" aria-labelledby="tech-name">
     <h2 id="tech-name"></h2>
     <ol id="tech-list"></ol>
@@ -983,8 +994,8 @@
   <!-- МОДАЛКА ДЛЯ РУЧНОГО КОПИРОВАНИЯ -->
   <div id="export-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <div style="font-weight: 800; font-size: 16px;">Выгрузка для ChatGPT</div>
-      <div style="font-size: 12px; color: var(--muted);">Скопируй текст ниже и вставь в чат с ИИ:</div>
+      <div style="font-weight: 800; font-size: 16px;">Скопируй текст вручную</div>
+      <div style="font-size: 12px; color: var(--muted);">Зажми выделенный текст и выбери «Скопировать».</div>
       <textarea id="export-textarea" class="export-textarea" readonly></textarea>
       <button class="btn" onclick="closeExportModal()">Закрыть</button>
     </div>
@@ -1614,10 +1625,19 @@
         <div class="history-item">
           <div class="history-date">${item.planTitle ? `${item.planTitle} • ` : ''}${item.date}</div>
           <div class="history-details">
-            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}${item.id && ex.repsList?.length ? ' (' + ex.repsList.join(', ') + ' повт.)' : ''}`).join(' • ')}
+            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}${ex.repsList?.length ? ' (' + ex.repsList.join(', ') + ' повт.)' : ''}`).join(' • ')}
           </div>
         </div>
       `).join('');
+      container.querySelectorAll('.history-item').forEach((row,i)=>{
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.className='tech-btn';
+        btn.style.marginTop='10px';
+        btn.textContent='Скопировать тренировку';
+        btn.onclick=()=>copyWorkoutText(formatWorkout(history[i]));
+        row.appendChild(btn);
+      });
     }
 
     function clearHistory() {
@@ -1659,21 +1679,30 @@
       return lines.join('\n');
     }
 
-    async function copyStatsForAI() {
-      const report = buildAIReport();
-      const statusEl = document.getElementById('copy-status');
-
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(report);
-          statusEl.textContent = 'Отчёт для ChatGPT скопирован';
-          return;
-        }
-      } catch (e) {}
-
-      document.getElementById('export-textarea').value = report;
-      document.getElementById('export-modal').classList.remove('hidden');
-      statusEl.textContent = 'Открой окно копирования';
+    function formatWorkout(item) {
+      return [item.planTitle || 'Тренировка',item.date,...item.exercises.map(ex=>{
+        const reps=ex.repsList?.length ? ' · '+ex.repsList.join(', ')+(ex.name.includes('Планка')?' сек':' повт.') : '';
+        return ex.name+(ex.weight?' · '+ex.weight+' кг':'')+' · '+ex.completedSets+'/'+ex.totalSets+' подх.'+reps;
+      })].join('\n');
+    }
+    function copyStatsForAI(){return copyWorkoutText(buildAIReport());}
+    let copyTimeout;
+    async function copyWorkoutText(report){
+      const status=document.getElementById('copy-status');
+      clearTimeout(copyTimeout);
+      status.textContent='';
+      try{
+        await navigator.clipboard.writeText(report);
+        status.textContent='Скопировано';
+        copyTimeout=setTimeout(()=>status.textContent='',2600);
+      }catch{
+        const field=document.getElementById('export-textarea');
+        field.value=report;
+        document.getElementById('export-modal').classList.remove('hidden');
+        field.focus();
+        field.select();
+        field.setSelectionRange(0,report.length);
+      }
     }
 
     function closeExportModal() {
