@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dodikfitness-v19-workout-contrast';
+const CACHE_NAME = 'dodikfitness-v20-set-controls';
 const APP_SHELL = [
   './',
   './index.html',
