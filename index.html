@@ -792,7 +792,39 @@
     .exercise-actions { display:flex; gap:8px; }
     .exercise-actions .btn { flex:1; width:auto; padding:8px; font-size:15px; }
     #previous-exercise-btn { flex:0 0 76px; background:var(--surface-2); color:var(--text); border:1px solid var(--border-strong); }
-  </style>
+
+/* Compact home header and spacious exercise list. */
+#view-home .top-header{gap:12px;min-height:48px;margin:2px 2px 18px}
+#view-home .top-header>div:first-child{min-width:0;flex:1}
+#view-home #home-subtitle{font-size:20px;line-height:1.15;font-weight:750;letter-spacing:-.6px;color:var(--text)!important}
+#view-home .home-header-actions{gap:8px}
+#view-home .body-weight-badge{width:auto;min-width:68px;height:44px;border-radius:15px!important;border:1px solid var(--border)!important;background:var(--surface-2)!important;color:var(--text)!important;padding:6px 12px;box-shadow:none}
+#view-home .body-weight-badge .body-weight-label{font-size:9px;letter-spacing:.3px;color:var(--muted)!important;opacity:1;text-transform:none}
+#view-home .body-weight-badge .body-weight-value{font-size:14px;color:var(--text)!important;margin:1px 0 0}
+#view-home .circle-theme{width:44px;height:44px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);box-shadow:none;font-size:21px}
+#view-home .home-scroll{flex:1;min-height:0;gap:14px;padding:0 0 4px}
+#view-home .metric-card{border-color:var(--border)!important;border-radius:20px;padding:14px 16px;box-shadow:none!important}
+#view-home .metric-value{font-size:28px;line-height:1.15;margin-top:8px;font-variant-numeric:tabular-nums}
+#view-home .metric-foot{display:none}
+#view-home .home-start{width:100%;max-width:none;min-height:56px;margin:0!important;border-radius:18px;box-shadow:none}
+#view-home .segmented-control{margin:0;padding:4px;border-color:var(--border)!important;border-radius:16px;gap:3px;flex-shrink:0}
+#view-home .segment-btn{min-height:40px;border-radius:12px;font-size:12px;padding:9px 3px}
+#view-home .segment-btn.active{border-color:var(--border)!important;box-shadow:0 2px 5px rgba(0,0,0,.06)}
+#view-home .plan-card{flex:1;min-height:0;margin:0;padding:4px 18px;border-radius:22px;border-color:var(--border)!important;box-shadow:none!important}
+#view-home #plan-list{min-height:100%;display:flex;flex-direction:column;justify-content:space-evenly}
+#view-home .plan-card .plan-item,#view-home #plan-list.long-plan .plan-item{flex:1;min-height:48px;padding:12px 0;gap:12px;align-items:center}
+#view-home .plan-name{font-size:14px;line-height:1.3;font-weight:600;min-width:0}
+#view-home .plan-weight{font-size:12px;padding:6px 10px;font-variant-numeric:tabular-nums}
+@media(max-height:700px){
+ #view-home .top-header{margin-bottom:10px}
+ #view-home .home-scroll{gap:9px}
+ #view-home .metric-card{padding:10px 14px}
+ #view-home .metric-value{font-size:24px;margin-top:4px}
+ #view-home .home-start{min-height:50px!important}
+ #view-home .plan-card .plan-item,#view-home #plan-list.long-plan .plan-item{min-height:42px;padding:8px 0}
+}
+
+</style>
 </head>
 <body>
 
@@ -804,15 +836,14 @@
       <div id="view-home" class="view">
         <div class="top-header">
           <div>
-            <h1>ДОДИК ФИТНЕС</h1>
             <div id="home-subtitle" class="subtitle">Тренировка 1</div>
           </div>
           <div class="home-header-actions">
-            <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">☀</button>
             <button class="body-weight-badge" onclick="editBodyWeight()" title="Изменить вес тела">
-              <span class="body-weight-label">Твой вес</span>
+              <span class="body-weight-label">Вес</span>
               <span id="body-weight-value" class="body-weight-value">— кг</span>
             </button>
+            <button id="theme-circle-btn" class="circle-btn circle-theme" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему">☀</button>
           </div>
         </div>
 
@@ -829,7 +860,6 @@
             <button id="seg-w2" class="segment-btn" onclick="selectWorkoutPlan('w2')">Тренировка 2</button>
             <button id="seg-home" class="segment-btn" onclick="selectWorkoutPlan('home')">Домашняя</button>
           </div>
-          <div class="home-plan-heading"><strong>Твой план</strong></div>
           <div class="card plan-card"><div id="plan-list"></div></div>
 
         </div>
