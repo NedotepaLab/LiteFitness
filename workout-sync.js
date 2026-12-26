@@ -73,6 +73,7 @@ const dodikSync = (() => {
     const next = session?.user?.id ?? null;
     if (ready && owner === next) return;
     owner = next;
+    document.getElementById('sync-account').textContent=owner ? session.user.email || 'Вход выполнен' : '';
     ready = true;
     epoch++;
     // A previous account's requests may finish, but no longer affect this UI.
@@ -156,7 +157,7 @@ const dodikSync = (() => {
       return;
     }
     client = window.supabase.createClient(url.origin, config.publishableKey, {
-      auth:{detectSessionInUrl:false, persistSession:true, autoRefreshToken:true},
+      auth:{storage:window.localStorage, detectSessionInUrl:false, persistSession:true, autoRefreshToken:true},
       realtime:{transport:window.WebSocket}
     });
     say('Проверяем вход…');
@@ -182,6 +183,7 @@ const dodikSync = (() => {
     });
 
     logout.addEventListener('click', async () => {
+      if (!confirm('Выйти из аккаунта на этом устройстве?')) return;
       logout.disabled = true;
       try {
         const {error} = await client.auth.signOut({scope:'local'});
@@ -189,14 +191,32 @@ const dodikSync = (() => {
       } catch { say('Не удалось выйти. Попробуй ещё раз.'); }
       finally { logout.disabled = false; }
     });
-    window.addEventListener('online', sync);
+    let checking=false;
+    async function resume(){
+      if(checking || document.hidden) return;
+      checking=true;
+      const before=epoch;
+      try {
+        const {data,error}=await client.auth.getSession();
+        if(before!==epoch) return;
+        if(error) throw error;
+        const previous=owner;
+        reconcile(data.session);
+        if(owner && previous===owner) sync();
+      } catch {
+        say('Не удалось проверить вход. Повторим при подключении.');
+      } finally { checking=false; }
+    }
+    resume();
+    window.addEventListener('pageshow',resume);
+    window.addEventListener('online', resume);
     window.addEventListener('offline', () => { if (owner) say('Нет сети. Новые записи ждут отправки.'); });
-    window.addEventListener('focus', sync);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
     window.addEventListener('storage', event => {
       if (owner && (event.key === cacheKey(owner) || event.key?.startsWith(prefix(owner)))) repaint();
     });
-    window.setInterval(() => { if (!document.hidden) sync(); }, 60000);
+    window.setInterval(() => { if (!document.hidden) resume(); }, 60000);
   }
 
   return {start, enqueue, history, owner:() => owner, sync};
