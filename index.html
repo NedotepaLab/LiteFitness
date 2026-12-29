@@ -1033,13 +1033,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         ]
       },
       w2: {
-        title: 'Плечи, бицепс и кор',
+        title: 'Плечи, руки и кор',
         exercises: [
-          { name: 'Махи гантелями в стороны', setsCount: 3, defaultReps: 12, defaultWeight: 4, restSeconds: 75 },
           { name: 'Разведения грудью на скамье', setsCount: 3, defaultReps: 12, defaultWeight: 3, restSeconds: 75 },
-          { name: 'Сгибания с гантелями стоя', setsCount: 3, defaultReps: 10, defaultWeight: 7.5, restSeconds: 90 },
-          { name: 'Молотки с гантелями', setsCount: 2, defaultReps: 12, defaultWeight: 6, restSeconds: 75 },
-          { name: 'Скручивания в тренажёре', setsCount: 3, defaultReps: 15, defaultWeight: 10, restSeconds: 60 }
+          { name: 'Махи гантелями в стороны', setsCount: 3, defaultReps: 12, defaultWeight: 4, restSeconds: 75 },
+          { name: 'Сгибания на бицепс в кроссовере', setsCount: 3, defaultReps: 10, defaultWeight: 0, restSeconds: 90 },
+          { name: 'Жим гантели из-за головы', setsCount: 3, defaultReps: 12, defaultWeight: 0, restSeconds: 75 },
+          { name: 'Скручивания в тренажёре', setsCount: 3, defaultReps: 15, defaultWeight: 10, restSeconds: 60 },
+          { name: 'Планка (сек / подход)', setsCount: 3, defaultReps: 30, defaultWeight: 0, restSeconds: 60 }
         ]
       },
       home: {
@@ -1255,7 +1256,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         const w = Object.prototype.hasOwnProperty.call(lastWeights, ex.name)
           ? lastWeights[ex.name]
           : ex.defaultWeight;
-        const badge = w > 0 ? `${w} кг` : `${ex.setsCount}×${ex.defaultReps}`;
+        const badge = w > 0 ? `${w} кг` : `${ex.setsCount}×${ex.defaultReps}${ex.name.includes('сек') ? ' сек' : ''}`;
         return `
           <div class="plan-item">
             <div class="plan-name">${ex.name}</div>
@@ -1339,8 +1340,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     const technique = {
       "Махи гантелями в стороны": ["Слегка согни локти. Вес указан на одну руку.","Веди локти в стороны до уровня плеч без рывка.","Медленно опусти руки, не поднимай плечи к ушам."],
       "Разведения грудью на скамье": ["Ляг грудью на наклонную скамью под углом 30–45°.","Разводи гантели в стороны, чуть согнув локти.","Остановись на линии корпуса и плавно опусти руки."],
+      "Сгибания на бицепс в кроссовере": ["Закрепи рукоять на нижнем блоке и возьмись за неё ладонями вверх.","Прижми локти к бокам и согни руки, не раскачивая корпус.","Медленно выпрями руки, удерживая запястья ровно."],
       "Сгибания с гантелями стоя": ["Держи гантели ладонями вперёд, локти у боков.","Согни обе руки без раскачки корпуса.","Плавно опусти гантели. Вес указан на одну руку."],
       "Молотки с гантелями": ["Поверни ладони друг к другу.","Сгибай обе руки одновременно, удерживая локти у корпуса.","Опускай гантели плавно, не сгибая запястья."],
+      "Жим гантели из-за головы": ["Сядь или встань прямо, удерживая одну гантель двумя руками над головой.","Сгибай локти, медленно опуская гантель за голову до комфортной глубины.","Разогни руки вверх без рывка, не разводя локти широко."],
       "Скручивания в тренажёре": ["Отрегулируй сиденье, зафиксируй стопы и возьмись за рукоятки.","На выдохе плавно приблизь рёбра к тазу за счёт мышц живота. Не тяни руками.","На вдохе медленно вернись в исходное положение без рывка."],
       "Мёртвый жук": ["Ляг на спину, руки вверх, колени и бёдра согнуты под прямым углом.","На выдохе опускай противоположные руку и ногу, удерживая поясницу у пола.","Вернись и смени сторону. В каждом подходе по 8 на сторону."],
       "Жим лёжа": [
@@ -1615,7 +1618,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <div class="history-item">
           <div class="history-date">${item.planTitle ? `${item.planTitle} • ` : ''}${item.date}</div>
           <div class="history-details">
-            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}${ex.repsList?.length ? ' (' + ex.repsList.join(', ') + ' повт.)' : ''}`).join(' • ')}
+            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}${ex.repsList?.length ? ' (' + ex.repsList.join(', ') + (ex.name.includes('сек') ? ' сек.)' : ' повт.)') : ''}`).join(' • ')}
           </div>
         </div>
       `).join('');
@@ -1657,7 +1660,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           const exText = item.exercises
             .map(ex => {
               const repsPart = Array.isArray(ex.repsList) && ex.repsList.length
-                ? ` [повт: ${ex.repsList.join(', ')}]`
+                ? ` [${ex.name.includes('сек') ? 'сек' : 'повт'}: ${ex.repsList.join(', ')}]`
                 : '';
               return `${ex.name}: ${ex.weight} кг, ${ex.completedSets}/${ex.totalSets} подходов${repsPart}`;
             })
