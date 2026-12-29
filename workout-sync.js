@@ -18,9 +18,34 @@ const dodikSync = (() => {
   function cacheKey(user) { return ns + 'history:' + user; }
   function prefix(user) { return ns + 'queue:' + user + ':'; }
 
-  // Rebuild display fields from the trusted plan and accept only numeric set data.
+  // Historical synced rows contain set counts, not exercise names.
+  // Match known versions by their ordered set counts without relabeling old records.
+  const legacy = {
+    w1: [
+      ['Тренировка 1', [['Жим лёжа',4],['Приседания',4],['Тяга штанги в наклоне',3],['Пресс',3]]]
+    ],
+    w2: [
+      ['Тренировка 2', [['Жим сидя / гантели',4],['Румынская тяга',3],['Подтягивания / тяга верхнего блока',4],['Планка (сек / подход)',3]]],
+      ['Плечи, бицепс и кор', [['Махи гантелями в стороны',3],['Разведения грудью на скамье',3],['Сгибания с гантелями стоя',3],['Молотки с гантелями',2],['Жим Паллофа на блоке',2],['Мёртвый жук',2]]],
+      ['Плечи, бицепс и кор', [['Махи гантелями в стороны',3],['Разведения грудью на скамье',3],['Сгибания с гантелями стоя',3],['Молотки с гантелями',2],['Жим Паллофа на блоке',2]]],
+      ['Плечи, бицепс и кор', [['Махи гантелями в стороны',3],['Разведения грудью на скамье',3],['Сгибания с гантелями стоя',3],['Молотки с гантелями',2],['Скручивания в тренажёре',3]]]
+    ],
+    home: [
+      ['Домашняя', [['Отжимания от пола',4],['Приседания без веса',4],['Выпады на месте',3],['Скручивания / пресс',3]]]
+    ]
+  };
+  function matchPlan(row) {
+    if (!Object.hasOwn(WORKOUT_PLANS, row?.plan_id) || !Array.isArray(row.exercises)) return null;
+    const versions = [WORKOUT_PLANS[row.plan_id], ...(legacy[row.plan_id] || []).map(([title, list]) => ({
+      title, exercises: list.map(([name, setsCount]) => ({name, setsCount}))
+    }))];
+    return versions.find(plan => plan.exercises.length === row.exercises.length &&
+      plan.exercises.every((ex, index) => ex.setsCount === row.exercises[index]?.totalSets));
+  }
+
+  // Rebuild display fields from the matching trusted plan and accept only numeric set data.
   function decode(row) {
-    const plan = Object.hasOwn(WORKOUT_PLANS, row?.plan_id) && WORKOUT_PLANS[row.plan_id];
+    const plan = matchPlan(row);
     const created = new Date(row?.completed_at);
     if (!plan || !Number.isFinite(+created) || typeof row.id !== 'string' ||
         !Array.isArray(row.exercises) || row.exercises.length !== plan.exercises.length) return null;
