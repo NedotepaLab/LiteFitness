@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dodikfitness-v25-diary';
+const CACHE_NAME = 'dodikfitness-v26-safeguards';
 const APP_SHELL = [
   './',
   './index.html',
@@ -34,25 +34,37 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Always try the network first so online users receive the newest app.
-  // Keep the last successful response as an offline fallback.
+  // Don't mix caches with other apps on the same origin. A temporary outage
+  // (including HTTP 5xx) must not prevent a previously installed app loading.
+  if (!url.href.startsWith(self.registration.scope)) return;
   event.respondWith((async () => {
+    let response, failure;
     try {
-      const response = await fetch(request);
-      if (response && response.ok) {
+      response = await fetch(request);
+    } catch (error) {
+      failure = error;
+    }
+    if (response?.ok) {
+      try {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
+      } catch {
+        // A full cache must not discard a valid network response.
       }
       return response;
-    } catch (error) {
-      const cached = await caches.match(request);
+    }
+    if (response && response.status < 500) return response;
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, {ignoreSearch:true});
       if (cached) return cached;
       if (request.mode === 'navigate') {
-        const shell = await caches.match('./index.html');
+        const shell = await cache.match('./index.html');
         if (shell) return shell;
       }
-      throw error;
-    }
+    } catch {}
+    if (response) return response;
+    throw failure;
   })());
 });
 

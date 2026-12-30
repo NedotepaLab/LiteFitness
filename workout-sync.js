@@ -117,7 +117,9 @@ const dodikSync = (() => {
   function reconcile(session) {
     const next = session?.user?.id ?? null;
     if (ready && owner === next) return;
+    const changed = owner !== next;
     owner = next;
+    if (changed) window.dispatchEvent(new Event('dodik-account-change'));
     document.getElementById('sync-account').textContent=owner ? session.user.email || 'Вход выполнен' : '';
     ready = true;
     epoch++;

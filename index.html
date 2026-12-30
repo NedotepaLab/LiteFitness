@@ -885,6 +885,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       #view-workout .sets-area { gap:6px }
       #view-workout .weight-panel { padding:7px 12px }
     }
+    @media (max-height:760px) {
+      #view-progress .top-header { margin-bottom:8px }
+      #view-progress .progress-stat-row { padding:8px 0 }
+      #view-progress .section-heading { margin:2px 0 5px }
+      #view-progress .card, #view-progress .progress-hero { padding:9px 12px }
+      #view-progress .progress-bars { height:70px }
+      #view-progress .ai-card .btn { min-height:50px }
+      #view-progress > .view-scrollable { gap:6px; padding-bottom:0 }
+    }
+    @media (max-height:650px) {
+      #view-home .plan-card .plan-item, #view-home #plan-list.long-plan .plan-item { min-height:32px; padding:2px 0 }
+      #view-home .plan-name { font-size:13px }
+      #view-home .plan-weight { padding:4px 8px }
+      #view-home .home-scroll { gap:7px }
+      #view-progress .progress-stat-row { padding:5px 0 }
+      #view-progress .progress-bars { height:65px; padding-top:0 }
+      #view-progress .progress-hero, #view-progress .card { padding:6px 12px }
+      #view-progress .section-heading { margin:0 0 2px }
+      #view-progress .subtitle { margin-bottom:6px!important }
+      #view-progress .ai-card .btn { min-height:46px; padding:10px }
+    }
+    @media (max-width:350px) {
+      .progress-pill { font-size:11px; padding:5px 7px; white-space:nowrap }
+    }
 </style>
 </head>
 <body>
@@ -1114,6 +1138,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     let restTimerId = null;
     let restEndsAt = 0;
     let activeWorkoutId = null;
+    let draftSnapshot = null;
     let workoutStartedAt = 0;
     let workoutOrder = [];
     let screenLock = null;
@@ -1178,7 +1203,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     function getLastWeights() {
       try {
-        return JSON.parse(storageGet(LAST_WEIGHTS_KEY)) || {};
+        const saved = JSON.parse(storageGet(LAST_WEIGHTS_KEY));
+        return Object.fromEntries(Object.entries(saved || {}).filter(([, value]) =>
+          Number.isFinite(value) && value >= 0 && value < 10000));
       } catch (e) {
         return {};
       }
@@ -1186,10 +1213,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     function recentWeights() {
       const weights = getLastWeights();
-      // Keep account data out of guest storage. Prefer the latest completed entry.
-      for (const item of getHistory().reverse()) {
+      // A cached value is only a fallback when the diary has no entry for that exercise.
+      const resolved = new Set();
+      for (const item of getHistory()) {
         for (const ex of item.exercises) {
-          if (ex.completedSets > 0 && Number.isFinite(ex.weight)) weights[ex.name] = ex.weight;
+          if (resolved.has(ex.name)) continue;
+          if (ex.completedSets > 0 && Number.isFinite(ex.weight)) {
+            weights[ex.name] = ex.weight;
+            resolved.add(ex.name);
+          } else delete weights[ex.name];
         }
       }
       return weights;
@@ -1208,9 +1240,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     }
 
     // Only restore numeric values. Names, set counts and rest periods come from the current plan.
-    function readDraft(owner, planId) {
+    function readDraft(owner, planId, raw = storageGet(draftKey(owner, planId))) {
       try {
-        const d = JSON.parse(storageGet(draftKey(owner, planId)));
+        const d = JSON.parse(raw);
         const plan = WORKOUT_PLANS[planId].exercises;
         if (!d || typeof d.id !== 'string' || !d.id || !Array.isArray(d.exercises) ||
             d.exercises.length !== plan.length || !Number.isInteger(d.index) ||
@@ -1224,8 +1256,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       } catch { return null; }
     }
 
+    // Never let a tab holding an older copy overwrite or delete the current one.
+    function draftIsCurrent() {
+      if (!activeWorkoutId) return false;
+      if (workoutSyncOwner === dodikSync.owner() &&
+          storageGet(draftKey(workoutSyncOwner, selectedPlanId)) === draftSnapshot) return true;
+      leaveWorkout();
+      goHome();
+      showNotice('Тренировка изменилась в другой вкладке');
+      return false;
+    }
+
     function saveDraft() {
-      if (!activeWorkoutId) return;
+      if (!draftIsCurrent()) return false;
       const draft = {
         id: activeWorkoutId, index: currentExerciseIndex, restEndsAt,
         startedAt: workoutStartedAt, order: workoutOrder,
@@ -1234,19 +1277,56 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         }))
       };
       try {
-        localStorage.setItem(draftKey(workoutSyncOwner, selectedPlanId), JSON.stringify(draft));
+        const serialized = JSON.stringify(draft);
+        if (serialized !== draftSnapshot) {
+          localStorage.setItem(draftKey(workoutSyncOwner, selectedPlanId), serialized);
+          draftSnapshot = serialized;
+        }
       } catch {
         showBanner('Автосохранение недоступно. Не закрывай приложение до конца тренировки.');
       }
+      return true;
+    }
+
+    function leaveWorkout() {
+      document.getElementById('tech').close();
+      stopRestTimer(true);
+      activeWorkoutId = null;
+      draftSnapshot = null;
+      workoutSyncOwner = null;
+      updateScreenLock();
+      exercisesState = [];
+      workoutOrder = [];
     }
 
     function closeWorkout() {
-      stopRestTimer(true);
-      storageRemove(draftKey(workoutSyncOwner, selectedPlanId));
-      activeWorkoutId = null;
-      updateScreenLock();
-      exercisesState = [];
+      const key = draftKey(workoutSyncOwner, selectedPlanId);
+      if (storageGet(key) === draftSnapshot) storageRemove(key);
+      leaveWorkout();
     }
+
+    window.addEventListener('storage', event => {
+      if (event.key === null || event.key === draftKey(workoutSyncOwner, selectedPlanId)) {
+        if (activeWorkoutId) draftIsCurrent();
+      }
+      if (!activeWorkoutId && (event.key === null || event.key === STORAGE_KEY ||
+          event.key === draftKey(dodikSync.owner(), selectedPlanId))) updateDiaryViews();
+      if (event.key === BODY_WEIGHT_KEY || event.key === null) renderBodyWeight();
+    });
+
+    window.addEventListener('dodik-account-change', () => {
+      document.getElementById('edit-dialog').close();
+      document.getElementById('edit-form').onsubmit = null;
+      document.getElementById('edit-fields').replaceChildren();
+      closeExportModal();
+      document.getElementById('export-textarea').value = '';
+      document.getElementById('summary-box').replaceChildren();
+      if (activeWorkoutId && workoutSyncOwner !== dodikSync.owner()) {
+        leaveWorkout();
+        goHome();
+        showNotice('Аккаунт изменился. Вернись в прежний аккаунт, чтобы продолжить.');
+      } else if (!document.getElementById('view-done').classList.contains('hidden')) goHome();
+    });
 
     function formatRestTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -1298,8 +1378,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        tickRestTimer();
-        if (!activeWorkoutId) renderProgress();
+        if (activeWorkoutId && draftIsCurrent()) tickRestTimer();
+        if (!activeWorkoutId) updateDiaryViews();
       }
     });
     window.addEventListener('pageshow', tickRestTimer);
@@ -1338,7 +1418,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       try {
         initTheme();
         const savedPlan = storageGet(SELECTED_PLAN_KEY);
-        if (savedPlan && WORKOUT_PLANS[savedPlan]) {
+        if (savedPlan && Object.hasOwn(WORKOUT_PLANS, savedPlan)) {
           selectedPlanId = savedPlan;
         }
         renderBodyWeight();
@@ -1370,8 +1450,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       const current = getBodyWeight();
       const input = prompt('Введи свой текущий вес (кг):', current !== null ? String(current) : '');
       if (input === null) return;
-      const normalized = parseFloat(input.replace(',', '.'));
-      if (!Number.isFinite(normalized) || normalized <= 0 || normalized > 400) {
+      const value = input.trim().replace(',', '.');
+      const normalized = Number(value);
+      if (!/^\d{1,3}(?:\.\d{1,2})?$/.test(value) || normalized < 0.1 || normalized > 400) {
         alert('Введи корректное число, например 76.5');
         return;
       }
@@ -1462,7 +1543,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       if (activeWorkoutId) return;
       const plan = WORKOUT_PLANS[selectedPlanId];
       workoutSyncOwner = dodikSync.owner();
-      const draft = readDraft(workoutSyncOwner, selectedPlanId);
+      draftSnapshot = storageGet(draftKey(workoutSyncOwner, selectedPlanId));
+      const draft = readDraft(workoutSyncOwner, selectedPlanId, draftSnapshot);
       const lastWeights = recentWeights();
       currentExerciseIndex = draft?.index ?? 0;
       exercisesState = plan.exercises.map((ex, i) => ({
@@ -1482,14 +1564,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       updateScreenLock();
       stopRestTimer(true);
       if (draft?.restEndsAt > Date.now()) startRestTimer(draft.restEndsAt);
-      saveDraft();
+      if (!saveDraft()) return;
       renderCurrentExercise();
       showView('view-workout');
       updateNav('home');
     }
 
     function cancelWorkout() {
-      if (confirm('Отменить текущую тренировку без сохранения?')) {
+      if (confirm('Отменить текущую тренировку без сохранения?') && draftIsCurrent()) {
         closeWorkout();
         goHome();
       }
@@ -1662,7 +1744,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           <button class="step-rep" aria-label="${label}, уменьшить" onclick="changeReps(${index}, -1)">−</button>
           <input class="rep-input" id="rep-${index}" aria-label="${label}, ${unit}" inputmode="numeric" maxlength="3"
             value="${set.reps}" onfocus="this.select()" oninput="editReps(${index}, this)"
-            onblur="this.value=exercisesState[currentExerciseIndex].sets[${index}].reps"
+            onblur="this.value=exercisesState[currentExerciseIndex]?.sets[${index}]?.reps ?? this.value"
             onkeydown="if(event.key==='Enter') this.blur()">
           <button class="step-rep" aria-label="${label}, увеличить" onclick="changeReps(${index}, 1)">+</button>
         `;
@@ -1726,8 +1808,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       if (position < 0 || position >= workoutOrder.length) return;
       currentExerciseIndex = workoutOrder[position];
       stopRestTimer(true);
-      saveDraft();
-      renderCurrentExercise();
+      if (saveDraft()) renderCurrentExercise();
     }
 
     function previousExercise() { moveToExercise(exercisePosition() - 1); }
@@ -1783,6 +1864,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         }))
       };
 
+      if (!draftIsCurrent()) return;
       const previousHistory = getHistory();
       try {
         if (workoutSyncOwner) {
@@ -1833,12 +1915,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       return data;
     }
 
+    // Preserve original array indices for edits and leave damaged rows untouched in storage.
+    function readableEntry(item) {
+      return item && typeof item.date === 'string' && Array.isArray(item.exercises) &&
+        item.exercises.every(ex => ex && typeof ex.name === 'string' &&
+          Number.isFinite(ex.weight) && Number.isInteger(ex.totalSets) && ex.totalSets > 0 &&
+          ex.totalSets <= 30 && Number.isInteger(ex.completedSets) && ex.completedSets >= 0 &&
+          ex.completedSets <= ex.totalSets && (ex.repsList == null || Array.isArray(ex.repsList)) &&
+          (ex.setValues == null || Array.isArray(ex.setValues)));
+    }
+
     function getHistory() {
       const records = dodikSync.history();
       const cloudIds = new Set(records.map(r => r.id));
       try {
         localHistory().forEach((item, localIndex) => {
-          if (!cloudIds.has(item.id)) records.push({...item, localIndex});
+          if (readableEntry(item) && !cloudIds.has(item.id)) records.push({...item, localIndex});
         });
       } catch {}
       return records.map(item => ({item, time: workoutDate(item)?.getTime() ?? 0}))
@@ -1847,7 +1939,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     function saveToHistory(record) {
       const history = localHistory();
-      if (history.some(item => item.id === record.id)) return;
+      if (history.some(item => item?.id === record.id)) return;
       history.unshift(record);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
     }
@@ -1993,8 +2085,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     }
 
     function diaryKey(item) {
-      // Early local entries have no ID. Match their time and plan across exports.
-      return item.id || JSON.stringify([item.date, item.planTitle, item.exercises.map(ex => ex.name)]);
+      // Older local entries can share a minute and plan without being identical.
+      return item.id || JSON.stringify([item.date, item.planTitle, item.exercises.map(ex =>
+        [ex.name, ex.weight, ex.totalSets, ex.setValues || ex.repsList])]);
     }
 
     function exportDiary() {
@@ -2083,6 +2176,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       }
     }
 
+    function setReport(ex) {
+      return (ex.setValues || ex.repsList || []).join(', ');
+    }
+
     function buildAIReport() {
       const bw = getBodyWeight();
       const history = getHistory();
@@ -2100,7 +2197,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           const exText = item.exercises
             .map(ex => {
               const repsPart = Array.isArray(ex.repsList) && ex.repsList.length
-                ? ` [${ex.name.includes('сек') ? 'сек' : 'повт'}: ${ex.repsList.join(', ')}]`
+                ? ` [${ex.name.includes('сек') ? 'сек' : 'повт'}: ${setReport(ex)}]`
                 : '';
               return `${ex.name}: ${ex.weight} кг, ${ex.completedSets}/${ex.totalSets} подходов${repsPart}`;
             })
@@ -2114,20 +2211,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
     function formatWorkout(item) {
       return [item.planTitle || 'Тренировка',item.date + durationLabel(item),...item.exercises.map(ex=>{
-        const reps=ex.repsList?.length ? ' · '+ex.repsList.join(', ')+(ex.name.includes('Планка')?' сек':' повт.') : '';
+        const reps=ex.repsList?.length ? ' · '+setReport(ex)+(ex.name.includes('сек')?' сек':' повт.') : '';
         return ex.name+(ex.weight?' · '+ex.weight+' кг':'')+' · '+ex.completedSets+'/'+ex.totalSets+' подх.'+reps;
       })].join('\n');
     }
     function copyStatsForAI(){return copyWorkoutText(buildAIReport());}
     let copyTimeout;
+    function showNotice(message) {
+      const status = document.getElementById('copy-status');
+      clearTimeout(copyTimeout);
+      status.textContent = message;
+      copyTimeout = setTimeout(() => status.textContent = '', 3500);
+    }
     async function copyWorkoutText(report){
       const status=document.getElementById('copy-status');
       clearTimeout(copyTimeout);
       status.textContent='';
       try{
         await navigator.clipboard.writeText(report);
-        status.textContent='Скопировано';
-        copyTimeout=setTimeout(()=>status.textContent='',2600);
+        showNotice('Скопировано');
       }catch{
         const field=document.getElementById('export-textarea');
         field.value=report;
