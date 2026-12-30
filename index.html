@@ -861,6 +861,30 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @media(max-width:370px){.main-area{padding-left:14px;padding-right:14px}#view-home #home-subtitle{font-size:19px}#view-home .home-header-actions{gap:5px}#view-home .body-weight-badge{min-width:58px;padding:0 9px}}
 @media(max-height:740px){.main-area{padding-top:12px}#view-home .top-header{margin:0 0 12px}#view-home .home-scroll{gap:10px}#view-home .metric-card{padding:10px 6px}#view-home .plan-card .plan-item,#view-home #plan-list.long-plan .plan-item{min-height:40px;padding:7px 0}#view-home .home-start{min-height:50px!important;margin:0!important}.nav-item{min-height:52px;padding-top:4px}.nav-bar{padding-top:4px}}
 
+    .session-line { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px }
+    #session-hint { font-size:13px; line-height:1.35; min-width:0; color:var(--text); white-space:pre-line }
+    #session-hint:empty { display:none }
+    #defer-btn { flex:none; margin-left:auto; background:none; border:0; color:var(--accent); font:600 14px system-ui; padding:8px 0; cursor:pointer }
+    .history-tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px }
+    .history-tools .tech-btn { flex:auto; padding:0 10px }
+    .diary-dialog { margin:auto; width:min(430px,94vw); max-height:86dvh; overflow:auto; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:22px; padding:18px }
+    .diary-dialog::backdrop { background:rgba(0,0,0,.5) }
+    .diary-dialog h2 { font-size:21px }
+    .diary-dialog p { margin:10px 0; font-size:14px; line-height:1.4 }
+    .diary-dialog .btn { margin-top:10px; min-height:46px }
+    .diary-dialog fieldset { border:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:1.35fr repeat(4,1fr); gap:5px }
+    .diary-dialog legend { font-weight:650; font-size:15px; margin-bottom:6px }
+    .diary-dialog label { min-width:0; font-size:12px; color:var(--text) }
+    .diary-dialog input { display:block; min-width:0; width:100%; margin-top:4px; background:var(--surface-2); color:var(--text); border:1px solid var(--border-strong); border-radius:10px; text-align:center; font:600 16px system-ui; height:42px }
+    .diary-dialog input:invalid { border-color:#d45757 }
+    .record-note { color:var(--accent); font-weight:650; font-size:13px; margin-top:4px }
+    #view-workout .sets-area { min-height:0 }
+    @media(max-height:740px) {
+      #view-workout .workout-top, #view-workout .tech-row, .session-line, #view-workout .weight-panel, #view-workout .sets-area { margin-bottom:6px }
+      #view-workout .exercise-title { font-size:23px }
+      #view-workout .sets-area { gap:6px }
+      #view-workout .weight-panel { padding:7px 12px }
+    }
 </style>
 </head>
 <body>
@@ -917,6 +941,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           <button type="button" class="tech-btn" aria-haspopup="dialog" onclick="showTechnique()">ⓘ Информация</button>
         </div>
 
+        <div class="session-line">
+          <div id="session-hint"></div>
+          <button type="button" id="defer-btn" onclick="deferExercise()">Отложить</button>
+        </div>
         <div class="weight-panel">
           <div class="weight-label">Вес</div>
           <div class="weight-control">
@@ -951,6 +979,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <div id="view-history" class="view hidden">
         <div class="top-header">
           <h1>История</h1>
+          <button type="button" class="tech-btn" onclick="document.getElementById('backup-dialog').showModal()">Резервная копия</button>
         </div>
         <p class="subtitle" style="margin-bottom: 12px;">Последние тренировки</p>
         <div class="card view-scrollable" id="history-container" style="flex: 1;"></div>
@@ -996,6 +1025,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   </div>
 
   <div id="copy-status" class="copy-status" role="status"></div>
+  <dialog id="edit-dialog" class="diary-dialog" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title">Изменить тренировку</h2>
+      <p id="edit-date"></p>
+      <p>Один вес на упражнение. Впиши 0 для пропущенного подхода.</p>
+      <div id="edit-fields"></div>
+      <button class="btn" type="submit">Сохранить</button>
+      <button class="btn btn-outline" type="button" onclick="this.closest('dialog').close()">Отмена</button>
+    </form>
+  </dialog>
+  <dialog id="backup-dialog" class="diary-dialog" aria-labelledby="backup-title">
+    <h2 id="backup-title">Резервная копия</h2>
+    <p>В файл попадут все завершённые тренировки, видимые в истории. Храни файл в надёжном месте.</p>
+    <button class="btn" type="button" onclick="exportDiary()">Скачать историю</button>
+    <p>При восстановлении на это устройство добавятся только отсутствующие записи. Существующие тренировки и данные в облаке сохранятся.</p>
+    <button class="btn btn-outline" type="button" onclick="document.getElementById('backup-file').click()">Восстановить из файла</button>
+    <input type="file" id="backup-file" accept=".json,application/json" hidden onchange="importDiary(this)">
+    <form method="dialog"><button class="btn btn-outline">Закрыть</button></form>
+  </dialog>
   <dialog id="tech" aria-labelledby="tech-name">
     <h2 id="tech-name"></h2>
     <ol id="tech-list"></ol>
@@ -1066,6 +1114,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     let restTimerId = null;
     let restEndsAt = 0;
     let activeWorkoutId = null;
+    let workoutStartedAt = 0;
+    let workoutOrder = [];
+    let screenLock = null;
+    let requestingLock = false;
+
+    async function updateScreenLock() {
+      if (!activeWorkoutId || document.hidden) {
+        const previous = screenLock;
+        screenLock = null;
+        if (previous) await previous.release().catch(() => {});
+        return;
+      }
+      if (!navigator.wakeLock || requestingLock || (screenLock && !screenLock.released)) return;
+      requestingLock = true;
+      try {
+        const lock = await navigator.wakeLock.request('screen');
+        if (activeWorkoutId && !document.hidden) screenLock = lock;
+        else await lock.release();
+      } catch {
+        // The browser may refuse while power saving is on.
+      } finally { requestingLock = false; }
+    }
+
+    document.addEventListener('visibilitychange', updateScreenLock);
+    window.addEventListener('pageshow', updateScreenLock);
     const DRAFT_PREFIX = 'dodik_workout_draft_v1:';
 
     function showBanner(msg) {
@@ -1155,6 +1228,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       if (!activeWorkoutId) return;
       const draft = {
         id: activeWorkoutId, index: currentExerciseIndex, restEndsAt,
+        startedAt: workoutStartedAt, order: workoutOrder,
         exercises: exercisesState.map(ex => ({
           name: ex.name, weight: ex.weight, reps: ex.sets.map(set => set.reps)
         }))
@@ -1170,6 +1244,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       stopRestTimer(true);
       storageRemove(draftKey(workoutSyncOwner, selectedPlanId));
       activeWorkoutId = null;
+      updateScreenLock();
       exercisesState = [];
     }
 
@@ -1399,6 +1474,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         }))
       }));
       activeWorkoutId = draft?.id ?? crypto.randomUUID();
+      workoutStartedAt = Number.isSafeInteger(draft?.startedAt) && draft.startedAt > 0 &&
+        draft.startedAt <= Date.now() ? draft.startedAt : Date.now();
+      const originalOrder = plan.exercises.map((_, i) => i);
+      workoutOrder = Array.isArray(draft?.order) && draft.order.length === originalOrder.length &&
+        originalOrder.every(i => draft.order.includes(i)) ? draft.order : originalOrder;
+      updateScreenLock();
       stopRestTimer(true);
       if (draft?.restEndsAt > Date.now()) startRestTimer(draft.restEndsAt);
       saveDraft();
@@ -1505,10 +1586,64 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       document.getElementById('tech').showModal();
     }
 
+    function durationLabel(item) {
+      if (!Number.isSafeInteger(item.durationSec) || item.durationSec < 0) return '';
+      const minutes = Math.floor(item.durationSec / 60);
+      return ' · ' + (minutes ? minutes + ' мин ' : '') + item.durationSec % 60 + ' с';
+    }
+
+    function pastResults(history, name) {
+      return history.flatMap(record => record.exercises.filter(ex =>
+        ex.name === name && ex.completedSets > 0 && ex.repsList?.length));
+    }
+
+    function trainingHint(ex) {
+      const plan = WORKOUT_PLANS[selectedPlanId].exercises[currentExerciseIndex];
+      const [last, before] = pastResults(getHistory(), ex.name);
+      if (!last) return '';
+      const timed = ex.name.includes('сек');
+      const previous = 'Было ' + (last.weight ? last.weight + ' кг × ' : '') +
+        (last.setValues || last.repsList).map(n => n || '–').join(', ') + (timed ? ' с' : '');
+      const metTarget = entry => entry && entry.weight === last.weight &&
+        entry.repsList.length === plan.setsCount && entry.repsList.every(n => n >= plan.defaultReps);
+      let goal = 'Повтори прошлый результат';
+      if (last.repsList.length < plan.setsCount) {
+        goal = 'Цель — все подходы по плану';
+      } else if (metTarget(last) && metTarget(before) && !timed && last.weight >= 10) {
+        const step = last.weight >= 50 ? 2.5 : last.weight >= 20 ? 1 : 0.5;
+        goal = 'Если легко, попробуй ' + +(last.weight + step).toFixed(2) + ' кг';
+      } else if (!metTarget(last) || (metTarget(before) && (timed || last.weight < 10))) {
+        const min = Math.min(...last.repsList);
+        const target = Math.min(999, min + (timed ? 5 : 1));
+        if (min < target) goal = 'Подход ' + (last.repsList.indexOf(min) + 1) +
+          ' — попробуй ' + target + (timed ? ' с' : ' повт.');
+      }
+      return previous + '\n' + goal;
+    }
+
+    function personalBest(ex, history) {
+      if (!ex.completedSets) return '';
+      const previous = pastResults(history, ex.name);
+      if (!previous.length) return '';
+      if (previous.every(p => p.weight < ex.weight)) return 'Рекорд веса · ' + ex.weight + ' кг';
+      const same = previous.filter(p => p.weight === ex.weight);
+      const best = Math.max(...ex.repsList);
+      if (!same.length || same.some(p => Math.max(...p.repsList) >= best)) return '';
+      return 'Рекорд за подход · ' + best + (ex.name.includes('сек') ? ' с' : ' повт.') +
+        (ex.weight ? ' с ' + ex.weight + ' кг' : '');
+    }
+
+    function exercisePosition() {
+      return workoutOrder.indexOf(currentExerciseIndex);
+    }
+
     function renderCurrentExercise() {
       const ex = exercisesState[currentExerciseIndex];
       document.getElementById('exercise-progress').textContent =
-        `Упражнение ${currentExerciseIndex + 1} из ${exercisesState.length}`;
+        `Упражнение ${exercisePosition() + 1} из ${exercisesState.length}`;
+      document.getElementById('session-hint').textContent = trainingHint(ex);
+      document.getElementById('defer-btn').textContent =
+        exercisePosition() === workoutOrder.length - 1 ? 'Пропустить' : 'Отложить';
       document.getElementById('current-exercise-name').textContent = ex.name;
       document.getElementById('current-exercise-meta').textContent =
         `Подходов: ${ex.sets.length} · ${ex.name.includes('сек') ? 'сек.' : 'повт.'}`;
@@ -1534,11 +1669,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         container.appendChild(card);
       });
 
-      document.getElementById('previous-exercise-btn').classList.toggle('hidden', currentExerciseIndex === 0);
+      document.getElementById('previous-exercise-btn').classList.toggle('hidden', exercisePosition() === 0);
       const nextBtn = document.getElementById('next-exercise-btn');
       const finishBtn = document.getElementById('finish-workout-btn');
 
-      if (currentExerciseIndex === exercisesState.length - 1) {
+      if (exercisePosition() === workoutOrder.length - 1) {
         nextBtn.classList.add('hidden');
         finishBtn.classList.remove('hidden');
       } else {
@@ -1587,25 +1722,35 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       saveDraft();
     }
 
-    function previousExercise() {
-      if (currentExerciseIndex === 0) return;
-      currentExerciseIndex--;
+    function moveToExercise(position) {
+      if (position < 0 || position >= workoutOrder.length) return;
+      currentExerciseIndex = workoutOrder[position];
       stopRestTimer(true);
       saveDraft();
       renderCurrentExercise();
     }
 
-    function nextExercise() {
-      if (currentExerciseIndex < exercisesState.length - 1) {
-        currentExerciseIndex++;
-        stopRestTimer(true);
-        saveDraft();
-        renderCurrentExercise();
+    function previousExercise() { moveToExercise(exercisePosition() - 1); }
+    function nextExercise() { moveToExercise(exercisePosition() + 1); }
+
+    function deferExercise() {
+      const pos = exercisePosition();
+      if (pos < workoutOrder.length - 1) {
+        // Keep the plan's original order in storage and sync, even when the gym is busy.
+        workoutOrder.push(...workoutOrder.splice(pos, 1));
+        moveToExercise(pos);
+        return;
       }
+      if (!confirm('Пропустить последнее упражнение и завершить тренировку без его подходов?')) return;
+      const ex = exercisesState[currentExerciseIndex];
+      const saved = ex.sets;
+      ex.sets = saved.map(() => ({reps:0}));
+      finishWorkout();
+      if (activeWorkoutId) ex.sets = saved;
     }
 
     function finishWorkout() {
-      if (!activeWorkoutId || currentExerciseIndex !== exercisesState.length - 1) return;
+      if (!activeWorkoutId || exercisePosition() !== workoutOrder.length - 1) return;
       const totalDoneSets = exercisesState.reduce(
         (sum, ex) => sum + ex.sets.filter(s => s.reps > 0).length, 0
       );
@@ -1621,6 +1766,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       const record = {
         id: activeWorkoutId,
         completedAt: now.toISOString(),
+        durationSec: Math.max(0, Math.floor((now.getTime() - workoutStartedAt) / 1000)),
         planId: selectedPlanId,
         planTitle,
         date: now.toLocaleString('ru-RU', {
@@ -1632,10 +1778,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           weight: ex.weight,
           completedSets: ex.sets.filter(s => s.reps > 0).length,
           totalSets: ex.sets.length,
+          setValues: ex.sets.map(s => s.reps),
           repsList: ex.sets.filter(s => s.reps > 0).map(s => s.reps)
         }))
       };
 
+      const previousHistory = getHistory();
       try {
         if (workoutSyncOwner) {
           dodikSync.enqueue(record, workoutSyncOwner);
@@ -1650,17 +1798,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         return;
       }
       closeWorkout();
-      renderSummary(record);
+      renderSummary(record, previousHistory);
       showView('view-done');
     }
 
-    function renderSummary(record) {
+    function renderSummary(record, previousHistory) {
       const box = document.getElementById('summary-box');
       box.innerHTML = `
-        <div style="font-weight: 700; margin-bottom: 8px;">${record.planTitle ? `${record.planTitle} • ` : ''}${record.date}</div>
+        <div style="font-weight: 700; margin-bottom: 8px;">${record.planTitle ? `${record.planTitle} • ` : ''}${record.date}${durationLabel(record)}</div>
         ${record.exercises.map(ex => `
           <div class="summary-row">
-            <span>${ex.name} <span style="color:var(--muted);">(${ex.weight} кг)</span></span>
+            <span>${ex.name} <span style="color:var(--muted);">(${ex.weight} кг)</span>
+              <span class="record-note" style="display:block">${personalBest(ex, previousHistory)}</span></span>
             <b>${ex.completedSets}/${ex.totalSets}</b>
           </div>
         `).join('')}
@@ -1678,19 +1827,26 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       return date.getDate() === +day && date.getMonth() === month - 1 && date.getFullYear() === +year ? date : null;
     }
 
+    function localHistory() {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!Array.isArray(data)) throw new Error('Не удалось прочитать историю');
+      return data;
+    }
+
     function getHistory() {
       const records = dodikSync.history();
+      const cloudIds = new Set(records.map(r => r.id));
       try {
-        const local = JSON.parse(storageGet(STORAGE_KEY));
-        if (Array.isArray(local)) records.push(...local);
+        localHistory().forEach((item, localIndex) => {
+          if (!cloudIds.has(item.id)) records.push({...item, localIndex});
+        });
       } catch {}
       return records.map(item => ({item, time: workoutDate(item)?.getTime() ?? 0}))
         .sort((a, b) => b.time - a.time).map(entry => entry.item);
     }
 
     function saveToHistory(record) {
-      const stored = JSON.parse(storageGet(STORAGE_KEY));
-      const history = Array.isArray(stored) ? stored : [];
+      const history = localHistory();
       if (history.some(item => item.id === record.id)) return;
       history.unshift(record);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
@@ -1739,23 +1895,182 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         return;
       }
 
-      container.innerHTML = history.map(item => `
-        <div class="history-item">
-          <div class="history-date">${item.planTitle ? `${item.planTitle} • ` : ''}${item.date}</div>
-          <div class="history-details">
-            ${item.exercises.map(ex => `${ex.name}${ex.weight ? ` (${ex.weight} кг)` : ''}: ${ex.completedSets}/${ex.totalSets}${ex.repsList?.length ? ' (' + ex.repsList.join(', ') + (ex.name.includes('сек') ? ' сек.)' : ' повт.)') : ''}`).join(' • ')}
-          </div>
-        </div>
-      `).join('');
-      container.querySelectorAll('.history-item').forEach((row,i)=>{
-        const btn=document.createElement('button');
-        btn.type='button';
-        btn.className='tech-btn';
-        btn.style.marginTop='10px';
-        btn.textContent='Скопировать тренировку';
-        btn.onclick=()=>copyWorkoutText(formatWorkout(history[i]));
-        row.appendChild(btn);
+      container.replaceChildren();
+      for (const item of history) {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        const title = document.createElement('div');
+        title.className = 'history-date';
+        title.textContent = (item.planTitle ? item.planTitle + ' • ' : '') + item.date + durationLabel(item);
+        const details = document.createElement('div');
+        details.className = 'history-details';
+        details.textContent = item.exercises.map(ex => {
+          const values = (ex.setValues || ex.repsList || []).map(n => n || '–').join(', ');
+          return ex.name + (ex.weight ? ' (' + ex.weight + ' кг)' : '') + ': ' +
+            ex.completedSets + '/' + ex.totalSets +
+            (ex.repsList?.length ? ' (' + values + (ex.name.includes('сек') ? ' сек.)' : ' повт.)') : '');
+        }).join(' • ');
+        const actions = document.createElement('div');
+        actions.className = 'history-tools';
+        for (const [label, action] of [
+          ['Скопировать', () => copyWorkoutText(formatWorkout(item))],
+          ['Изменить', () => editWorkout(item)]
+        ]) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tech-btn';
+          btn.textContent = label;
+          btn.onclick = action;
+          actions.appendChild(btn);
+        }
+        row.append(title, details, actions);
+        container.appendChild(row);
+      }
+    }
+
+    function updateDiaryViews() {
+      renderHistory();
+      renderProgress();
+      refreshHomePlan();
+    }
+
+    function editWorkout(item) {
+      const owner = dodikSync.owner();
+      const dialog = document.getElementById('edit-dialog');
+      const fields = document.getElementById('edit-fields');
+      document.getElementById('edit-date').textContent = (item.planTitle || 'Тренировка') + ' · ' + item.date;
+      fields.replaceChildren();
+      for (const ex of item.exercises) {
+        const group = document.createElement('fieldset');
+        const legend = document.createElement('legend');
+        legend.textContent = ex.name;
+        group.appendChild(legend);
+        const reps = ex.setValues || ex.repsList || [];
+        for (let i = 0; i <= ex.totalSets; i++) {
+          const label = document.createElement('label');
+          label.textContent = i ? i + (ex.name.includes('сек') ? ' · с' : ' · повт.') : 'Вес, кг';
+          const input = document.createElement('input');
+          input.inputMode = i ? 'numeric' : 'decimal';
+          input.pattern = i ? '[0-9]{1,3}' : '[0-9]{1,4}([.,][0-9]{1,2})?';
+          input.required = true;
+          input.value = i ? reps[i - 1] ?? 0 : ex.weight;
+          input.onfocus = () => input.select();
+          label.appendChild(input);
+          group.appendChild(label);
+        }
+        fields.appendChild(group);
+      }
+      document.getElementById('edit-form').onsubmit = event => {
+        event.preventDefault();
+        const exercises = item.exercises.map((ex, i) => {
+          const [weight, ...setValues] = Array.from(fields.children[i].querySelectorAll('input'),
+            el => Number(el.value.replace(',', '.')));
+          const repsList = setValues.filter(Boolean);
+          return {...ex, weight, setValues, repsList, completedSets:repsList.length};
+        });
+        const {localIndex, ...original} = item;
+        const changed = {...original, exercises, editedAt:Math.max(Date.now(), (item.editedAt || 0) + 1)};
+        try {
+          if (localIndex !== undefined) {
+            const local = localHistory();
+            if (JSON.stringify(local[localIndex]) !== JSON.stringify(original)) throw new Error();
+            local[localIndex] = changed;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+          } else {
+            const latest = dodikSync.history().find(r => r.id === item.id);
+            if (!latest || latest.revisionId !== item.revisionId || owner !== dodikSync.owner()) throw new Error();
+            dodikSync.enqueue(changed, owner);
+          }
+        } catch {
+          alert('Не удалось сохранить. Проверь аккаунт, свободное место и не менялась ли запись в другой вкладке.');
+          return;
+        }
+        dialog.close();
+        updateDiaryViews();
+      };
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+
+    function diaryKey(item) {
+      // Early local entries have no ID. Match their time and plan across exports.
+      return item.id || JSON.stringify([item.date, item.planTitle, item.exercises.map(ex => ex.name)]);
+    }
+
+    function exportDiary() {
+      const workouts = getHistory().map(({localIndex, revisionId, ...entry}) => entry);
+      if (!workouts.length) return alert('В истории пока нет тренировок.');
+      const blob = new Blob([JSON.stringify({format:'dodik-diary', version:1, workouts})],
+        {type:'application/json'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Dodic-Fitness-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.getElementById('backup-dialog').appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    }
+
+    function validateBackupItem(item) {
+      const check = valid => { if (!valid) throw new Error('Invalid backup'); };
+      const label = value => typeof value === 'string' && value.length <= 160;
+      check(label(item.date) && workoutDate(item) && label(item.planTitle ?? '') &&
+        (item.planId == null || label(item.planId)) &&
+        (item.id == null || (label(item.id) && item.id.length > 0)) &&
+        (item.completedAt == null || (label(item.completedAt) && Number.isFinite(Date.parse(item.completedAt)))) &&
+        (item.durationSec == null || (Number.isSafeInteger(item.durationSec) && item.durationSec >= 0)) &&
+        Array.isArray(item.exercises) && item.exercises.length > 0 && item.exercises.length <= 50);
+      const exercises = item.exercises.map(ex => {
+        check(label(ex.name) && ex.name && Number.isFinite(ex.weight) && ex.weight >= 0 && ex.weight < 10000 &&
+          Number.isInteger(ex.totalSets) && ex.totalSets > 0 && ex.totalSets <= 30 &&
+          Array.isArray(ex.repsList) && ex.repsList.length === ex.completedSets && ex.completedSets <= ex.totalSets &&
+          ex.repsList.every(n => Number.isInteger(n) && n > 0 && n <= 999));
+        if (ex.setValues != null) {
+          check(Array.isArray(ex.setValues) && ex.setValues.length === ex.totalSets &&
+            ex.setValues.every(n => Number.isInteger(n) && n >= 0 && n <= 999) &&
+            ex.setValues.filter(Boolean).join() === ex.repsList.join());
+        }
+        return {name:ex.name, weight:ex.weight, totalSets:ex.totalSets, completedSets:ex.completedSets,
+          repsList:ex.repsList, setValues:ex.setValues};
       });
+      return {id:item.id, date:item.date, completedAt:item.completedAt, durationSec:item.durationSec,
+        planId:item.planId, planTitle:item.planTitle, exercises};
+    }
+
+    async function importDiary(input) {
+      const file = input.files[0];
+      if (!file) return;
+      input.value = '';
+      let workouts;
+      try {
+        if (file.size > 20000000) throw new Error();
+        const data = JSON.parse(await file.text());
+        if (data.format !== 'dodik-diary' || data.version !== 1 || !Array.isArray(data.workouts)) throw new Error();
+        workouts = data.workouts.map(validateBackupItem);
+      } catch {
+        alert('Не удалось прочитать копию. Выбери JSON-файл, скачанный в приложении. История не изменена.');
+        return;
+      }
+      const seen = new Set(getHistory().map(diaryKey));
+      const added = workouts.filter(item => {
+        const key = diaryKey(item);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (!added.length) return alert('Новых тренировок в файле нет.');
+      if (!confirm('Добавить тренировок на устройство — ' + added.length +
+        '? Они будут доступны и без входа в аккаунт.')) return;
+      try {
+        const local = localHistory();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...added, ...local]));
+      } catch {
+        alert('Не удалось записать копию. Проверь свободное место. История не изменена.');
+        return;
+      }
+      document.getElementById('backup-dialog').close();
+      updateDiaryViews();
+      alert('Добавлено тренировок — ' + added.length);
     }
 
     function clearHistory() {
@@ -1790,7 +2105,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
               return `${ex.name}: ${ex.weight} кг, ${ex.completedSets}/${ex.totalSets} подходов${repsPart}`;
             })
             .join('; ');
-          lines.push(`- [${item.planTitle || 'Тренировка'}] ${item.date} — ${exText}`);
+          lines.push(`- [${item.planTitle || 'Тренировка'}] ${item.date}${durationLabel(item)} — ${exText}`);
         });
       }
 
@@ -1798,7 +2113,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     }
 
     function formatWorkout(item) {
-      return [item.planTitle || 'Тренировка',item.date,...item.exercises.map(ex=>{
+      return [item.planTitle || 'Тренировка',item.date + durationLabel(item),...item.exercises.map(ex=>{
         const reps=ex.repsList?.length ? ' · '+ex.repsList.join(', ')+(ex.name.includes('Планка')?' сек':' повт.') : '';
         return ex.name+(ex.weight?' · '+ex.weight+' кг':'')+' · '+ex.completedSets+'/'+ex.totalSets+' подх.'+reps;
       })].join('\n');

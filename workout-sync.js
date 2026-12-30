@@ -55,11 +55,21 @@ const dodikSync = (() => {
           !Number.isInteger(ex.totalSets) || ex.totalSets !== expected.setsCount ||
           !Array.isArray(ex.repsList) || ex.repsList.length > ex.totalSets ||
           !ex.repsList.every(value => Number.isSafeInteger(value) && value > 0)) return null;
-      return {name:expected.name, weight:ex.weight, totalSets:ex.totalSets,
+      const setValues = Array.isArray(ex.setValues) && ex.setValues.length === ex.totalSets &&
+        ex.setValues.every(n => Number.isSafeInteger(n) && n >= 0) &&
+        ex.setValues.filter(Boolean).join() === ex.repsList.join() ? ex.setValues : undefined;
+      return {name:expected.name, weight:ex.weight, totalSets:ex.totalSets, setValues,
         completedSets:ex.repsList.length, repsList:ex.repsList};
     });
     if (exercises.includes(null)) return null;
-    return {id:row.id, planId:row.plan_id, planTitle:plan.title, completedAt:created.toISOString(),
+    // The table is insert-only. A correction points to the original workout.
+    const meta = row.exercises[0];
+    const edited = typeof meta.workoutId === 'string' && /^[0-9a-f-]{36}$/i.test(meta.workoutId) &&
+      Number.isSafeInteger(meta.editedAt) && meta.editedAt > 0;
+    const durationSec = Number.isSafeInteger(meta.durationSec) && meta.durationSec >= 0
+      ? meta.durationSec : undefined;
+    return {id:edited ? meta.workoutId : row.id, revisionId:row.id, editedAt:edited ? meta.editedAt : 0,
+      durationSec, planId:row.plan_id, planTitle:plan.title, completedAt:created.toISOString(),
       date:created.toLocaleString('ru-RU', dateOptions), exercises};
   }
 
@@ -80,7 +90,16 @@ const dodikSync = (() => {
     try {
       const cached = read(cacheKey(owner), []);
       const rows = [...(Array.isArray(cached) ? cached : []), ...pending(owner)];
-      return [...new Map(rows.map(decode).filter(Boolean).map(row => [row.id, row])).values()]
+      const latest = new Map();
+      for (const raw of rows) {
+        if (raw?.user_id !== owner) continue;
+        const item = decode(raw);
+        if (!item) continue;
+        const prev = latest.get(item.id);
+        if (!prev || item.editedAt > prev.editedAt ||
+            (item.editedAt === prev.editedAt && item.revisionId > prev.revisionId)) latest.set(item.id, item);
+      }
+      return [...latest.values()]
         .sort((a,b) => b.completedAt.localeCompare(a.completedAt) || b.id.localeCompare(a.id));
     } catch { return []; }
   }
@@ -162,10 +181,17 @@ const dodikSync = (() => {
   function enqueue(record, user) {
     if (!user || owner !== user) throw new Error('Sync account changed');
     const row = {
-      id:record.id, user_id:user, completed_at:record.completedAt, plan_id:record.planId,
-      exercises:record.exercises.map(({weight,totalSets,repsList}) => ({weight,totalSets,repsList}))
+      id:record.editedAt ? crypto.randomUUID() : record.id, user_id:user, completed_at:record.completedAt, plan_id:record.planId,
+      exercises:record.exercises.map(({weight,totalSets,repsList,setValues}) => ({weight,totalSets,repsList,setValues}))
     };
-    if (!decode(row)) throw new Error('Invalid workout data');
+    const meta = row.exercises[0];
+    if (Number.isSafeInteger(record.durationSec)) meta.durationSec = record.durationSec;
+    if (record.editedAt) {
+      meta.workoutId = record.id;
+      meta.editedAt = record.editedAt;
+    }
+    const decoded = decode(row);
+    if (!decoded || decoded.id !== record.id) throw new Error('Invalid workout data');
     localStorage.setItem(prefix(user) + row.id, JSON.stringify(row));
     if (!navigator.onLine) say('Сохранено на устройстве. Отправим, когда появится сеть.');
     window.setTimeout(sync, 0);
