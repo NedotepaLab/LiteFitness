@@ -1,4 +1,4 @@
-/* global WORKOUT_PLANS, renderHistory, renderProgress */
+/* global WORKOUT_PLANS, renderHistory, renderProgress, refreshHomePlan */
 'use strict';
 
 const dodikSync = (() => {
@@ -88,6 +88,7 @@ const dodikSync = (() => {
   function repaint() {
     renderHistory();
     renderProgress();
+    refreshHomePlan();
   }
 
   function say(message) {
