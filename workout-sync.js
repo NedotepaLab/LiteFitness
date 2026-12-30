@@ -141,6 +141,7 @@ const dodikSync = (() => {
     const current = () => epoch === started;
     flight = (async () => {
       try {
+        const previousCache = localStorage.getItem(cacheKey(user));
         const queue = pending(user);
         // Keep the durable queue until the matching rows are confirmed in the pull.
         for (let i = 0; i < queue.length; i += 50) {
@@ -165,7 +166,15 @@ const dodikSync = (() => {
           if (!next || next === cursor) throw new Error('Invalid sync cursor');
           cursor = next;
         }
-        localStorage.setItem(cacheKey(user), JSON.stringify(remote));
+        // Another tab may already have confirmed and removed newer queue items.
+        // Discard a conflicting snapshot and pull again instead of hiding those workouts.
+        const snapshot = JSON.stringify(remote);
+        const cached = localStorage.getItem(cacheKey(user));
+        if (cached !== previousCache && cached !== snapshot) {
+          rerun = true;
+          return;
+        }
+        if (cached !== snapshot) localStorage.setItem(cacheKey(user), snapshot);
         const received = new Set(remote.filter(decode).map(row => row.id));
         for (const row of queue) if (received.has(row.id)) localStorage.removeItem(prefix(user) + row.id);
         say(pending(user).length ? 'Есть записи, ожидающие отправки' : 'Тренировки синхронизированы');

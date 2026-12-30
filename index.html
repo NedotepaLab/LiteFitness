@@ -1247,6 +1247,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         if (!d || typeof d.id !== 'string' || !d.id || !Array.isArray(d.exercises) ||
             d.exercises.length !== plan.length || !Number.isInteger(d.index) ||
             d.index < 0 || d.index >= plan.length || !Number.isFinite(d.restEndsAt)) return null;
+        // The app may have closed after saving history but before removing the draft.
+        if (getHistory().some(record => record.id === d.id)) return null;
         return plan.every((ex, i) => {
           const saved = d.exercises[i];
           return saved?.name === ex.name && Number.isFinite(saved.weight) && saved.weight >= 0 &&
@@ -1318,8 +1320,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       document.getElementById('edit-dialog').close();
       document.getElementById('edit-form').onsubmit = null;
       document.getElementById('edit-fields').replaceChildren();
+      document.getElementById('backup-dialog').close();
       closeExportModal();
-      document.getElementById('export-textarea').value = '';
       document.getElementById('summary-box').replaceChildren();
       if (activeWorkoutId && workoutSyncOwner !== dodikSync.owner()) {
         leaveWorkout();
@@ -1771,7 +1773,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     }
 
     function setExerciseWeight(value) {
-      exercisesState[currentExerciseIndex].weight = Math.max(0, +value.toFixed(2));
+      exercisesState[currentExerciseIndex].weight = Math.min(9999.99, Math.max(0, +value.toFixed(2)));
       renderExerciseWeight();
       saveDraft();
     }
@@ -2065,8 +2067,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         try {
           if (localIndex !== undefined) {
             const local = localHistory();
-            if (JSON.stringify(local[localIndex]) !== JSON.stringify(original)) throw new Error();
-            local[localIndex] = changed;
+            // Another tab can prepend workouts while this editor is open.
+            const index = original.id ? local.findIndex(row => row?.id === original.id) : localIndex;
+            if (index < 0 || JSON.stringify(local[index]) !== JSON.stringify(original)) throw new Error();
+            local[index] = changed;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
           } else {
             const latest = dodikSync.history().find(r => r.id === item.id);
@@ -2090,11 +2094,24 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         [ex.name, ex.weight, ex.totalSets, ex.setValues || ex.repsList])]);
     }
 
+    const MAX_BACKUP_BYTES = 20000000;
     function exportDiary() {
-      const workouts = getHistory().map(({localIndex, revisionId, ...entry}) => entry);
-      if (!workouts.length) return alert('В истории пока нет тренировок.');
+      const history = getHistory();
+      if (!history.length) return alert('В истории пока нет тренировок.');
+      const workouts = [];
+      let skipped = 0;
+      for (const {localIndex, revisionId, ...entry} of history) {
+        try {
+          validateBackupItem(entry);
+          workouts.push(entry);
+        } catch { skipped++; }
+      }
+      if (!workouts.length) return alert('Не удалось создать копию. Проверь записи в истории.');
+      if (skipped && !confirm('Не удалось включить в копию записей: ' + skipped +
+          '. Скачать остальные (' + workouts.length + ')? История на устройстве не изменится.')) return;
       const blob = new Blob([JSON.stringify({format:'dodik-diary', version:1, workouts})],
         {type:'application/json'});
+      if (blob.size > MAX_BACKUP_BYTES) return alert('Копия превышает 20 МБ. Восстановить такой файл не получится.');
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = 'Dodic-Fitness-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -2136,7 +2153,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       input.value = '';
       let workouts;
       try {
-        if (file.size > 20000000) throw new Error();
+        if (file.size > MAX_BACKUP_BYTES) throw new Error();
         const data = JSON.parse(await file.text());
         if (data.format !== 'dodik-diary' || data.version !== 1 || !Array.isArray(data.workouts)) throw new Error();
         workouts = data.workouts.map(validateBackupItem);
@@ -2216,7 +2233,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       })].join('\n');
     }
     function copyStatsForAI(){return copyWorkoutText(buildAIReport());}
-    let copyTimeout;
+    let copyTimeout, copyRequest = 0;
     function showNotice(message) {
       const status = document.getElementById('copy-status');
       clearTimeout(copyTimeout);
@@ -2224,13 +2241,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       copyTimeout = setTimeout(() => status.textContent = '', 3500);
     }
     async function copyWorkoutText(report){
+      const request = ++copyRequest;
       const status=document.getElementById('copy-status');
       clearTimeout(copyTimeout);
       status.textContent='';
       try{
         await navigator.clipboard.writeText(report);
-        showNotice('Скопировано');
+        if (request === copyRequest) showNotice('Скопировано');
       }catch{
+        if (request !== copyRequest) return;
         const field=document.getElementById('export-textarea');
         field.value=report;
         document.getElementById('export-modal').classList.remove('hidden');
@@ -2241,6 +2260,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     }
 
     function closeExportModal() {
+      copyRequest++;
+      document.getElementById('export-textarea').value = '';
       document.getElementById('export-modal').classList.add('hidden');
     }
 
